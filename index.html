@@ -452,13 +452,15 @@ function fromCSV(text){const rows=parseCSV(text);const h=rows.shift();const ix=n
 async function importFile(file){let data;const text=await file.text();
  try{data=file.name.toLowerCase().endsWith('.csv')?fromCSV(text):JSON.parse(text);if(!Array.isArray(data.entries))throw 0}catch(e){toast('Could not read that file');return}
  if(data.schema&&data.schema>SCHEMA){toast('File is from a newer version');return}
+ previewImport(data)}
+function previewImport(data,title,onGo){
  const plan={add:[],chg:[],skip:0,dup:0};
  data.entries.forEach(e=>{const l=S.entries.find(x=>x.id===e.id);if(!l){plan.add.push(e);if(live().some(x=>norm(x.project)===norm(e.project)&&x.bank===e.bank&&x.jobType===e.jobType&&x.dateReceived===e.dateReceived))plan.dup++}
   else if((e.updatedAt||'')>l.updatedAt)plan.chg.push(e);else plan.skip++});
- $('#modBody').innerHTML=`<h3 style="margin-top:0">Import preview</h3><p>New: <b>${plan.add.length}</b><br>Changed (newer than yours): <b>${plan.chg.length}</b><br>Skipped (same or older): <b>${plan.skip}</b><br>Possible duplicates among new: <b>${plan.dup}</b></p><div style="display:flex;gap:8px"><button class="pri" id="impGo">Import</button><button id="impNo">Cancel</button></div>`;
+ $('#modBody').innerHTML=`<h3 style="margin-top:0">${title||'Import preview'}</h3><p>New: <b>${plan.add.length}</b><br>Changed (newer than yours): <b>${plan.chg.length}</b><br>Skipped (same or older): <b>${plan.skip}</b><br>Possible duplicates among new: <b>${plan.dup}</b></p><div style="display:flex;gap:8px"><button class="pri" id="impGo">Import</button><button id="impNo">Cancel</button></div>`;
  $('#modal').classList.add('open');$('#impNo').onclick=()=>$('#modal').classList.remove('open');
- $('#impGo').onclick=async()=>{for(const e of plan.add.concat(plan.chg)){const ls=(data.lines||[]).filter(l=>l.entryId===e.id);await commit({...e,schemaVersion:SCHEMA,dirty:true},ls)}
-  $('#modal').classList.remove('open');drawTable();toast('Imported '+(plan.add.length+plan.chg.length));scheduleSync(2000)}}
+ $('#impGo').onclick=async()=>{if(onGo)await onGo();for(const e of plan.add.concat(plan.chg)){const ls=(data.lines||[]).filter(l=>l.entryId===e.id);await commit({...e,schemaVersion:SCHEMA,dirty:true},ls)}
+  $('#modal').classList.remove('open');drawTable();toast((title?'Restored ':'Imported ')+(plan.add.length+plan.chg.length));scheduleSync(2000)}}
 
 /* ---------- settings ---------- */
 let persisted=null;
@@ -469,13 +471,13 @@ function openSettings(){const s=S.set;
  <div class="r"><button id="exJ">Export JSON</button><button id="exC">Export CSV</button><label style="margin:0"><input type="file" id="imp" accept=".json,.csv" style="display:none"><span class="btn" style="border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;background:#fff;color:var(--tx);font-size:14px">Import JSON/CSV</span></label></div>
  <h3>Amber tag after (months)</h3><input type="number" min="1" id="age" value="${s.ageMonths}" style="width:100px">
  <h3>Google Sheet sync</h3>
- ${s.sheetId?`<div class="r"><a href="https://docs.google.com/spreadsheets/d/${esc(s.sheetId)}" target="_blank" rel="noopener">Open the Google Sheet</a></div><div class="r"><button id="syncNow">Sync now</button><button id="disc">Disconnect</button></div>`:`<label>OAuth Client ID</label><input id="cid" value="${esc(s.clientId)}"><div class="r" style="margin-top:8px"><button class="pri" id="conn">Connect Google Sheet</button></div>`}`;
+ ${s.sheetId?`<div class="r"><a href="https://docs.google.com/spreadsheets/d/${esc(s.sheetId)}" target="_blank" rel="noopener">Open the Google Sheet</a></div><div class="r"><button id="syncNow">Sync now</button><button id="rest">Restore from Sheet</button><button id="disc">Disconnect</button></div>`:`<label>OAuth Client ID</label><input id="cid" value="${esc(s.clientId)}"><div class="r" style="margin-top:8px"><button class="pri" id="conn">Connect Google Sheet</button></div><div class="r"><input id="rlink" placeholder="Sheet link" style="flex:1"><button id="rest">Restore from Sheet</button></div>`}`;
  $('#settings').classList.add('open');
  $('#stClose').onclick=()=>$('#settings').classList.remove('open');
  $('#exJ').onclick=exportJSON;$('#exC').onclick=exportCSV;
  $('#imp').onchange=e=>{if(e.target.files[0]){importFile(e.target.files[0]);e.target.value=''}};
  $('#age').onchange=async e=>{S.set.ageMonths=Math.max(1,+e.target.value||6);await saveSet();drawTable()};
- if($('#conn'))$('#conn').onclick=connect;if($('#syncNow'))$('#syncNow').onclick=()=>runSync(true);
+ if($('#conn'))$('#conn').onclick=connect;if($('#rest'))$('#rest').onclick=restoreFromSheet;if($('#syncNow'))$('#syncNow').onclick=()=>runSync(true);
  if($('#disc'))$('#disc').onclick=async()=>{S.set.sheetId='';S.set.sheetIds={};SYNC.tok=null;SYNC.err=null;await saveSet();renderSync();openSettings()}}
 
 /* ---------- google sync ---------- */
@@ -505,27 +507,46 @@ async function api(method,url,body,interactive,retry){
  if(r.status===429||r.status>=500)throw SErr('server','Google busy ('+r.status+')');
  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw SErr('google','Google error '+r.status+(m?': '+m:''))}
  return r.json()}
-const HEAD_E=['id','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf',...ALLT,'compsJson','notes','createdAt','updatedAt','deleted'];
+const H_BASE=['id','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf'];
+const H_TAIL=['compsJson','notes','createdAt','updatedAt','deleted'];
+const HEAD_EF=[...H_BASE,'done',...H_TAIL],HEAD_PAR=[...H_BASE,...TICKS,...H_TAIL];
 const HEAD_L=['entryId','id','propertyType','position','units','land','landTo','bua','buaTo','sp','spTo','buildCostPsf','quotedPsf','quotedPsfTo','iv','diffPercent','lineNote'];
 const safe=v=>typeof v==='string'&&/^[=+\-@]/.test(v)?"'"+v:v;
+const rowOf=(e,H)=>H.map(c=>ALLT.includes(c)?!!(e.ticks&&e.ticks[c]):c==='deleted'?!!e.deleted:c==='compsJson'?((e.comps||[]).length?JSON.stringify(e.comps):''):safe(e[c]==null?'':e[c]));
 function buildValues(){
- const er=S.entries.slice().sort((a,b)=>a.dateReceived.localeCompare(b.dateReceived)).map(e=>{const dp=diffPct(e);return HEAD_E.map(c=>ALLT.includes(c)?!!(e.ticks&&e.ticks[c]):c==='deleted'?!!e.deleted:safe(e[c]==null?'':e[c]))});
+ const srt=S.entries.slice().sort((a,b)=>a.dateReceived.localeCompare(b.dateReceived));
  const lr=[];S.entries.forEach(e=>linesOf(e).forEach(l=>lr.push([l.entryId,l.id,safe(l.propertyType||''),safe(l.position||''),l.units??'',l.land??'',l.landTo??'',l.sf??'',l.sfTo??'',l.sp??'',l.spTo??'',l.bc??'',l.psf??'',l.psfTo??'',effIV(l)!=null?Math.round(effIV(l)):'',l.sp&&effIV(l)!=null?(l.sp-effIV(l))/l.sp:'',safe(l.lineNote||'')])));
  const cr=[];S.entries.forEach(e=>(e.comps||[]).forEach(c=>{const p=compPsf(c);cr.push([e.id,safe(c.name||''),c.date||'',c.price??'',c.size??'',p!=null?Math.round(p*100)/100:''])}));
- return{E:[HEAD_E,...er],L:[HEAD_L,...lr],C:[['entryId','name','date','price','size','psf'],...cr]}}
+ return{EF:[HEAD_EF,...srt.filter(e=>e.jobType!=='PAR').map(e=>rowOf(e,HEAD_EF))],PAR:[HEAD_PAR,...srt.filter(e=>e.jobType==='PAR').map(e=>rowOf(e,HEAD_PAR))],L:[HEAD_L,...lr],C:[['entryId','name','date','price','size','psf'],...cr]}}
+const hdrReq=id=>({repeatCell:{range:{sheetId:id,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});
+const fmtReq=(id,col,type,pattern)=>({repeatCell:{range:{sheetId:id,startRowIndex:1,startColumnIndex:col,endColumnIndex:col+1},cell:{userEnteredFormat:{numberFormat:{type,pattern}}},fields:'userEnteredFormat.numberFormat'}});
+function formatReqs(ids){const r=[ids.ef,ids.par,ids.l,ids.c].map(hdrReq);r.push(fmtReq(ids.c,2,'DATE','dd/mm/yyyy'),fmtReq(ids.l,HEAD_L.indexOf('diffPercent'),'PERCENT','0.0%'));
+ [[ids.ef,HEAD_EF],[ids.par,HEAD_PAR]].forEach(([id,H])=>r.push(fmtReq(id,1,'DATE','dd/mm/yyyy'),fmtReq(id,H.indexOf('createdAt'),'DATE_TIME','dd/mm/yyyy hh:mm'),fmtReq(id,H.indexOf('updatedAt'),'DATE_TIME','dd/mm/yyyy hh:mm')));return r}
+const tabsOk=()=>{const i=S.set.sheetIds||{};return i.ef!=null&&i.par!=null&&i.l!=null&&i.c!=null};
 async function createSheet(){
- const j=await api('POST','spreadsheets',{properties:{title:'SOLIDIDUD'},sheets:[{properties:{title:'Entries',gridProperties:{frozenRowCount:1}}},{properties:{title:'QuoteLines',gridProperties:{frozenRowCount:1}}},{properties:{title:'Comps',gridProperties:{frozenRowCount:1}}}]},true);
- const ids={e:j.sheets[0].properties.sheetId,l:j.sheets[1].properties.sheetId,c:j.sheets[2].properties.sheetId};
- const hdr=id=>({repeatCell:{range:{sheetId:id,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});
- const fmt=(id,col,type,pattern)=>({repeatCell:{range:{sheetId:id,startRowIndex:1,startColumnIndex:col,endColumnIndex:col+1},cell:{userEnteredFormat:{numberFormat:{type,pattern}}},fields:'userEnteredFormat.numberFormat'}});
- await api('POST','spreadsheets/'+j.spreadsheetId+':batchUpdate',{requests:[hdr(ids.e),hdr(ids.l),hdr(ids.c),fmt(ids.c,2,'DATE','dd/mm/yyyy'),fmt(ids.e,1,'DATE','dd/mm/yyyy'),fmt(ids.l,HEAD_L.indexOf('diffPercent'),'PERCENT','0.0%'),fmt(ids.e,HEAD_E.indexOf('createdAt'),'DATE_TIME','dd/mm/yyyy hh:mm'),fmt(ids.e,HEAD_E.indexOf('updatedAt'),'DATE_TIME','dd/mm/yyyy hh:mm')]},true);
+ const tab=t=>({properties:{title:t,gridProperties:{frozenRowCount:1}}});
+ const j=await api('POST','spreadsheets',{properties:{title:'SOLIDIDUD'},sheets:[tab('EF'),tab('PAR'),tab('QuoteLines'),tab('Comps')]},true);
+ const ids={ef:j.sheets[0].properties.sheetId,par:j.sheets[1].properties.sheetId,l:j.sheets[2].properties.sheetId,c:j.sheets[3].properties.sheetId};
+ await api('POST','spreadsheets/'+j.spreadsheetId+':batchUpdate',{requests:formatReqs(ids)},true);
  S.set.sheetId=j.spreadsheetId;S.set.sheetIds=ids;await saveSet()}
+/* older sheets had one Entries tab: rename it to EF and add whatever is missing */
+async function migrateSheet(interactive){
+ const id=S.set.sheetId,meta=await api('GET','spreadsheets/'+id+'?fields=sheets.properties(sheetId,title)',null,interactive);
+ const by=t=>{const x=(meta.sheets||[]).find(y=>y.properties.title===t);return x?x.properties.sheetId:null};
+ const ids={ef:by('EF'),par:by('PAR'),l:by('QuoteLines'),c:by('Comps')},reqs=[],slots=[];
+ const old=by('Entries');if(ids.ef==null&&old!=null){reqs.push({updateSheetProperties:{properties:{sheetId:old,title:'EF'},fields:'title'}});ids.ef=old}
+ [['ef','EF'],['par','PAR'],['l','QuoteLines'],['c','Comps']].forEach(([k,t])=>{if(ids[k]==null){slots.push([k,reqs.length]);reqs.push({addSheet:{properties:{title:t,gridProperties:{frozenRowCount:1}}}})}});
+ if(reqs.length){const r=await api('POST','spreadsheets/'+id+':batchUpdate',{requests:reqs},interactive);slots.forEach(([k,i])=>{ids[k]=r.replies[i].addSheet.properties.sheetId})}
+ await api('POST','spreadsheets/'+id+':batchUpdate',{requests:formatReqs(ids)},interactive);
+ S.set.sheetIds=ids;await saveSet()}
 async function push(interactive){
- const id=S.set.sheetId,{E,L,C}=buildValues(),hasC=!!S.set.sheetIds.c;
- /* v1: full rewrite of both tabs from local (local is master). Row-level upsert is a later optimisation. */
- await api('POST','spreadsheets/'+id+':batchUpdate',{requests:[{updateSheetProperties:{properties:{sheetId:S.set.sheetIds.e,gridProperties:{rowCount:Math.max(1000,E.length+200),frozenRowCount:1}},fields:'gridProperties.rowCount,gridProperties.frozenRowCount'}},{updateSheetProperties:{properties:{sheetId:S.set.sheetIds.l,gridProperties:{rowCount:Math.max(1000,L.length+200),frozenRowCount:1}},fields:'gridProperties.rowCount,gridProperties.frozenRowCount'}}].concat(hasC?[{updateSheetProperties:{properties:{sheetId:S.set.sheetIds.c,gridProperties:{rowCount:Math.max(1000,C.length+200),frozenRowCount:1}},fields:'gridProperties.rowCount,gridProperties.frozenRowCount'}}]:[])},interactive);
- await api('POST','spreadsheets/'+id+'/values:batchClear',{ranges:['Entries','QuoteLines'].concat(hasC?['Comps']:[])},interactive);
- await api('POST','spreadsheets/'+id+'/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:[{range:'Entries!A1',values:E},{range:'QuoteLines!A1',values:L}].concat(hasC?[{range:'Comps!A1',values:C}]:[])},interactive)}
+ if(!tabsOk())await migrateSheet(interactive);
+ const id=S.set.sheetId,{EF,PAR,L,C}=buildValues(),I=S.set.sheetIds;
+ const rc=(sid,n)=>({updateSheetProperties:{properties:{sheetId:sid,gridProperties:{rowCount:Math.max(1000,n+200),frozenRowCount:1}},fields:'gridProperties.rowCount,gridProperties.frozenRowCount'}});
+ /* full rewrite of every tab from local (local is master) */
+ await api('POST','spreadsheets/'+id+':batchUpdate',{requests:[rc(I.ef,EF.length),rc(I.par,PAR.length),rc(I.l,L.length),rc(I.c,C.length)]},interactive);
+ await api('POST','spreadsheets/'+id+'/values:batchClear',{ranges:['EF','PAR','QuoteLines','Comps']},interactive);
+ await api('POST','spreadsheets/'+id+'/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:[{range:'EF!A1',values:EF},{range:'PAR!A1',values:PAR},{range:'QuoteLines!A1',values:L},{range:'Comps!A1',values:C}]},interactive)}
 async function runSync(interactive){
  if(!connected()||SYNC.running)return;clearTimeout(SYNC.retryT);SYNC.running=true;SYNC.err=null;renderSync();
  const snap=new Map(S.entries.filter(e=>e.dirty).map(e=>[e.id,e.updatedAt]));
@@ -535,6 +556,41 @@ async function runSync(interactive){
   if(er.kind==='net'||er.kind==='server'){const d=[5,15,60,300][Math.min(SYNC.retryN++,3)];SYNC.retryT=setTimeout(()=>runSync(false),d*1000)}}
  finally{SYNC.running=false;renderSync();drawTable()}}
 function scheduleSync(ms){clearTimeout(SYNC.debT);if(connected())SYNC.debT=setTimeout(()=>runSync(false),ms)}
+const toISOd=v=>typeof v==='number'?new Date(Math.round((v-25569)*864e5)).toISOString():String(v==null?'':v);
+async function restoreFromSheet(){
+ const link=($('#rlink')?$('#rlink').value:'').trim();
+ const m=/\/d\/([\w-]{20,})/.exec(link)||/^([\w-]{20,})$/.exec(link);
+ const id=m?m[1]:S.set.sheetId,cid=($('#cid')&&$('#cid').value.trim())||S.set.clientId;
+ if(!id){toast('Paste the Sheet link');return}
+ if(!cid){toast('Paste the Client ID first');return}
+ if(cid!==S.set.clientId){S.set.clientId=cid;SYNC.client=null;SYNC.tok=null}
+ try{
+  await getToken(true);
+  const meta=await api('GET','spreadsheets/'+id+'?fields=sheets.properties(sheetId,title)',null,true);
+  const sid=t=>{const x=(meta.sheets||[]).find(y=>y.properties.title===t);return x?x.properties.sheetId:null};
+  const ids={ef:sid('EF'),par:sid('PAR'),l:sid('QuoteLines'),c:sid('Comps')},leg=sid('Entries');
+  if((ids.ef==null&&ids.par==null&&leg==null)||ids.l==null){toast('That is not a SOLIDIDUD sheet');return}
+  const names=[];[['EF',ids.ef],['PAR',ids.par],['Entries',ids.ef==null&&ids.par==null?leg:null],['QuoteLines',ids.l],['Comps',ids.c]].forEach(([n,v])=>{if(v!=null)names.push(n)});
+  const g=await api('GET','spreadsheets/'+id+'/values:batchGet?'+names.map(n=>'ranges='+n).join('&')+'&valueRenderOption=UNFORMATTED_VALUE',null,true);
+  const tab={};names.forEach((n,i)=>tab[n]=((g.valueRanges||[])[i]||{}).values||[]);
+  const L=tab.QuoteLines||[],CM=tab.Comps||[],EROWS=[].concat(tab.EF||[],tab.PAR||[],tab.Entries||[]);
+  const cmBy={};CM.slice(1).forEach(r=>{if(!r[0])return;const k=String(r[0]);(cmBy[k]=cmBy[k]||[]).push({id:uuid(),name:String(r[1]==null?'':r[1]),date:typeof r[2]==='number'?toISOd(r[2]).slice(0,10):String(r[2]||''),price:r[3]===''||r[3]==null?null:+r[3],size:r[4]===''||r[4]==null?null:+r[4],psf:(r[3]===''||r[3]==null||r[4]===''||r[4]==null)&&r[5]!==''&&r[5]!=null?+r[5]:null})});
+  const T=v=>v==null?'':String(v),B=v=>v===true||v==='TRUE'||v===1,N=v=>v===''||v==null||isNaN(+v)?null:+v;
+  const entries=[];['EF','PAR','Entries'].forEach(tn=>{const E=tab[tn]||[];if(!E.length)return;const hE=E[0]||[],ix={};hE.forEach((h,i)=>ix[h]=i);const gv=(r,h)=>r[ix[h]];
+  E.slice(1).filter(r=>gv(r,'id')).forEach(r=>{entries.push((()=>{let comps=[];try{comps=JSON.parse(gv(r,'compsJson')||'[]')}catch(_){}
+   if(!comps.length)comps=cmBy[T(gv(r,'id'))]||[];
+   const ticks={};ALLT.forEach(k=>ticks[k]=B(gv(r,k)));const dr=gv(r,'dateReceived');
+   return{id:T(gv(r,'id')),schemaVersion:SCHEMA,dateReceived:typeof dr==='number'?toISOd(dr).slice(0,10):T(dr),ourRef:T(gv(r,'ourRef')),jobType:T(gv(r,'jobType'))||'EF',bank:T(gv(r,'bank')),project:T(gv(r,'project')),developer:T(gv(r,'developer')),district:T(gv(r,'district')),locationDetail:T(gv(r,'locationDetail')),category:T(gv(r,'category')),specialHighlights:T(gv(r,'specialHighlights')),remarks:T(gv(r,'remarks')),sellingPrice:null,indicativeValue:null,compsSummary:'',comps,mf:T(gv(r,'mf')),ticks,notes:T(gv(r,'notes')),createdAt:toISOd(gv(r,'createdAt'))||nowISO(),updatedAt:toISOd(gv(r,'updatedAt'))||nowISO(),deleted:B(gv(r,'deleted'))}})())})});
+  const hL=L[0]||[],jx={};hL.forEach((h,i)=>jx[h]=i);const lv=(r,h)=>r[jx[h]];
+  const byE={};L.slice(1).filter(r=>lv(r,'entryId')&&lv(r,'id')).forEach(r=>{const k=T(lv(r,'entryId'));(byE[k]=byE[k]||[]).push(r)});
+  const lines=[];Object.keys(byE).forEach(k=>byE[k].forEach((r,i)=>{
+   const l={id:T(lv(r,'id')),entryId:k,order:i,propertyType:T(lv(r,'propertyType')),position:T(lv(r,'position')),units:N(lv(r,'units')),land:N(lv(r,'land')),landTo:N(lv(r,'landTo')),sf:N(lv(r,'bua')),sfTo:N(lv(r,'buaTo')),sp:N(lv(r,'sp')),spTo:N(lv(r,'spTo')),bc:N(lv(r,'buildCostPsf')),psf:N(lv(r,'quotedPsf')),psfTo:N(lv(r,'quotedPsfTo')),lineNote:T(lv(r,'lineNote')),iv:null};
+   l.landed=l.land!=null||l.landTo!=null||l.bc!=null;
+   const ivS=N(lv(r,'iv'));if(l.landed&&ivS!=null){const au=effIV({...l,iv:null});if(au==null||Math.abs(ivS-au)>1)l.iv=ivS}
+   lines.push(l)}));
+  if(!entries.length){toast('That sheet has no entries');return}
+  previewImport({entries,lines},'Restore preview',async()=>{S.set.sheetId=id;S.set.sheetIds=ids;S.set.consented=true;await saveSet();renderSync()});
+ }catch(er){toast(er.message||'Could not restore')}}
 async function connect(){const id=$('#cid').value.trim();if(!id){toast('Paste the Client ID first');return}
  S.set.clientId=id;SYNC.client=null;SYNC.tok=null;await saveSet();
  try{await getToken(true);S.set.consented=true;await createSheet();SYNC.err=null;toast('Connected');openSettings();runSync(true)}
