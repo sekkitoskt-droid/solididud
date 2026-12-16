@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOLIDIDUD</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--line:#e5e7eb;--tx:#111827;--mu:#6b7280;--ac:#111827;--gr:#16a34a;--am:#d97706;--rd:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{background:#f3f4f6}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}button.pri:hover{background:#000}
+button.danger{color:var(--rd)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #d1d5db;border-color:var(--ac)}
+input[readonly]{background:#f3f4f6}
+input[type=checkbox]{width:auto}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:2px}
+header{display:flex;gap:10px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 8px 0 0}
+.grow{flex:1}
+#banner{display:none;background:var(--rd);color:#fff;padding:10px 16px;font-weight:600;align-items:center;gap:12px}
+#banner button{background:#fff;color:var(--rd);border-color:#fff}
+.note{background:#fffbeb;color:#92400e;padding:6px 16px;border-bottom:1px solid #fde68a;display:none}
+#pill{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;background:#fff;position:relative}
+.dot{width:9px;height:9px;border-radius:50%;background:#9ca3af}
+.s-green .dot{background:var(--gr)}.s-amber .dot{background:var(--am)}.s-red{border-color:var(--rd);color:var(--rd);font-weight:600}.s-red .dot{background:var(--rd)}
+.spin{width:10px;height:10px;border:2px solid #d1d5db;border-top-color:#6b7280;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#pop{display:none;position:absolute;right:16px;top:52px;width:340px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;padding:10px;z-index:40;font-size:12px}
+#pop div.l{padding:2px 0;border-bottom:1px solid #f3f4f6}
+.toolbar{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=search]{width:260px}.toolbar select{width:auto;max-width:150px}
+main{padding:0 16px 80px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid #f1f2f4;vertical-align:top}
+th{font-size:12px;color:var(--mu);font-weight:600;cursor:pointer;white-space:nowrap;background:#fafafa;position:sticky;top:53px}
+tr.row{cursor:pointer}tr.row:hover{background:#f8fafc}
+tr.rep{background:#fff4e6}tr.rep:hover{background:#ffecd2}.rn{font-size:11px;color:#b45309;margin-top:2px}.gp{white-space:nowrap;line-height:1.5}.gp+.gp{margin-top:2px}tr.mh td{background:#f3f4f6;font-weight:600;cursor:pointer}
+.mu{color:var(--mu)}.tag{display:inline-block;background:#f3f4f6;color:#111827;border-radius:4px;padding:0 6px;font-size:12px;margin:0 2px 2px 0}
+.age{font-size:11px;border-radius:4px;padding:1px 6px;background:#f3f4f6;color:var(--mu);white-space:nowrap}.age.old{background:#fef3c7;color:#92400e}
+.ok6{color:var(--gr);font-weight:600}
+#drawer,#settings,#modal{position:fixed;inset:0;background:#0006;z-index:50;display:none;justify-content:flex-end}
+#drawer.open,#settings.open,#modal.open{display:flex}
+.dr{background:var(--bg);width:100%;height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0}.dr .g{max-width:900px}
+.dr>div{padding:16px 20px}.dr .seenp{background:#fff;border-left:1px solid var(--line)}
+.g{display:grid;gap:8px;grid-template-columns:repeat(6,1fr);margin-bottom:8px}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}
+.ticks{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.ticks label{display:flex;gap:4px;align-items:center;color:var(--tx);font-size:13px}
+.warn{background:#fffbeb;color:#92400e;border:1px solid #fde68a;border-radius:6px;padding:6px 10px;margin:6px 0;font-size:13px}
+.sr{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.sr.rp{background:#fff7ed;border-color:#fed7aa}.sr h4{margin:12px 0 6px;font-size:13px}
+.st{background:#fff;width:min(560px,100%);height:100%;overflow:auto;padding:20px}
+.st h3{margin:18px 0 8px;font-size:14px}.st .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.mod{background:#fff;margin:auto;padding:20px;border-radius:10px;max-width:480px;width:100%}
+#modal{justify-content:center}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;display:none;gap:14px;align-items:center;z-index:60}
+#toast button{background:transparent;color:#fff;text-decoration:underline;border:0;padding:0;font-weight:600}
+#seenTop{position:relative}#seenTopRes{position:absolute;top:36px;left:0;width:560px;max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;padding:10px;display:none;z-index:45}
+#qlWrap{overflow-x:auto;padding-bottom:4px}
+.qg{display:grid;gap:4px;align-items:center;grid-template-columns:28px 1.3fr 1fr .6fr 1.7fr 1.9fr .9fr 1.5fr .7fr 28px 28px;min-width:860px}
+#qlWrap.any-landed .qg{grid-template-columns:28px 1.3fr 1fr .6fr 1.7fr 1.7fr 1.9fr .7fr .9fr 1.5fr .9fr .7fr 28px 28px;min-width:1040px}
+#qhead{font-size:12px;color:var(--mu);margin-bottom:4px}
+.ql{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px}
+.ql input{font-size:13px;padding:5px 4px}.ql input[type=number]{-moz-appearance:textfield;appearance:textfield}.ql input::-webkit-outer-spin-button,.ql input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.rr input:last-child{flex:.8 1 0}
+#qlWrap:not(.any-landed) .lo{display:none}#qlWrap.any-landed .ql:not(.is-landed) .lo{visibility:hidden}
+.rr{display:flex;align-items:center;gap:4px}.rr span{color:var(--mu)}.qg>div{min-width:0}.rr input{min-width:0;width:0;flex:1 1 0}
+.lbtn{margin:0;cursor:pointer;display:block}.lbtn input{position:absolute;opacity:0;width:1px;height:1px}.lbtn span{display:inline-flex;width:28px;height:28px;border:1.5px solid #111827;border-radius:8px;align-items:center;justify-content:center;font-weight:700;color:#111827;background:#fff}.lbtn input:checked+span{background:#111827;color:#fff}.lbtn input:focus-visible+span{outline:2px solid #d1d5db;outline-offset:2px}
+.xbtn{padding:0;width:28px;height:28px}.cg{display:grid;gap:4px;align-items:center;grid-template-columns:2.2fr 1.2fr 1fr .9fr .9fr 28px;max-width:900px}#chead{font-size:12px;color:var(--mu);margin-bottom:4px}.crow{margin-bottom:4px}.crow input{font-size:13px;padding:5px 4px;width:100%}.crow input[type=number]{-moz-appearance:textfield;appearance:textfield}.crow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.cg>div{min-width:0}.qnr{grid-column:1/-1;display:none;margin-top:4px}.ql.shn .qnr{display:block}
+@media(max-width:800px){.dr{grid-template-columns:1fr}.g{grid-template-columns:repeat(2,1fr)}.c2,.c3,.c4,.c6{grid-column:span 2}.col-h{display:none}#seenTopRes{width:92vw}}
+</style>
+</head>
+<body>
+<div id="banner"><span id="bannerTx"></span><button id="bannerBtn">Retry</button></div>
+<div class="note" id="backupNote"></div>
+<header>
+  <h1>SOLIDIDUD</h1>
+  <div id="seenTop"><input id="seenQ" type="search" placeholder="Seen before? project or district" style="width:260px"><div id="seenTopRes"></div></div>
+  <div class="grow"></div>
+  <div id="pill"></div>
+  <button class="pri" id="newBtn">New entry</button>
+  <button id="setBtn">Settings</button>
+  <div id="pop"></div>
+</header>
+<div class="toolbar">
+  <input type="search" id="q" placeholder="Search">
+  <select id="fBank"></select><select id="fType"></select><select id="fCat"><option value="">Category</option><option>Residential</option><option>Commercial</option><option>Industrial</option><option>Mixed</option></select><select id="fDist"></select><select id="fPT"></select><select id="fYear"></select>
+  <label style="display:flex;gap:4px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" id="fInc">Incomplete only</label>
+  <label style="display:flex;gap:4px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" id="fRep">Repeats only</label>
+  <span class="mu" id="count"></span>
+</div>
+<main><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table><div id="more" style="text-align:center;margin:12px"></div></main>
+
+<div id="drawer"><div class="dr"><div id="formWrap"></div><div class="seenp"><b>Seen before?</b><div id="seenForm"></div></div></div></div>
+<div id="settings"><div class="st" id="stBody"></div></div>
+<div id="modal"><div class="mod" id="modBody"></div></div>
+<div id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
+<datalist id="dlBank"></datalist><datalist id="dlDist"></datalist><datalist id="dlPT"></datalist>
+
+<script>
+'use strict';
+/* ---------- constants ---------- */
+const SCHEMA=1;
+const SEED_BANKS=['RHB','CIMB','UOB','AMB','Affin','Private'];
+const SEED_DIST=['Klang','Sepang','Petaling','Hulu Langat','Kuala Langat','Shah Alam','Kuala Lumpur'];
+const SEED_PT=['Serv Apt','Condo','Apt','2sth','3sth','2sso','1sth','2sdh','3ssemidh','office suite','9s flatted factory'];
+const TICKS=['analysis','quote','comparables','draftReply','emailedDraft','emailedClient'];
+const ALLT=[...TICKS,'done'];
+const SCOPE='https://www.googleapis.com/auth/drive.file';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)});
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtDate=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';
+const fmtNum=n=>n==null||n===''?'':Number(n).toLocaleString('en-MY',{maximumFractionDigits:2});
+const num=v=>v===''||v==null||isNaN(Number(v))?null:Number(v);
+const nowISO=()=>new Date().toISOString();
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---------- matching ---------- */
+function norm(s){return String(s||'').toLowerCase().replace(/@/g,' ').replace(/[^a-z0-9\s]/g,' ').replace(/\b(sdn|bhd)\b/g,' ').replace(/\s+/g,' ').trim()}
+function toks(s){return norm(s).split(' ').filter(Boolean)}
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i]}for(let j=0;j<=b.length;j++)m[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function tm(a,b){return a===b||(a.length>=3&&b.startsWith(a))||(a.length>=5&&b.length>=5&&lev(a,b)<=1)}
+function tokMatch(q,c){if(!q.length||!c.length)return false;let m=0;for(const t of q)if(c.some(x=>tm(t,x)))m++;
+ if(q.length===1&&q[0].length<4&&!c.includes(q[0]))return false;
+ return m>=1&&(m/q.length>=0.75||(m/c.length>=0.99&&m>=2))}
+
+/* ---------- db ---------- */
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('researchlog',1);
+ r.onupgradeneeded=e=>{const d=r.result;if(e.oldVersion<1){d.createObjectStore('entries',{keyPath:'id'});const l=d.createObjectStore('lines',{keyPath:'id'});l.createIndex('entryId','entryId');d.createObjectStore('meta',{keyPath:'key'})}
+  /* future: if(e.oldVersion<2){...} */};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const txDone=t=>new Promise((res,rej)=>{t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const getAll=s=>reqP(db.transaction(s).objectStore(s).getAll());
+async function metaGet(k,d){const r=await reqP(db.transaction('meta').objectStore('meta').get(k));return r?r.value:d}
+function metaSet(k,v){const t=db.transaction('meta','readwrite');t.objectStore('meta').put({key:k,value:v});return txDone(t)}
+function metaDel(k){const t=db.transaction('meta','readwrite');t.objectStore('meta').delete(k);return txDone(t)}
+function writeEntry(e,lines){const t=db.transaction(['entries','lines'],'readwrite');t.objectStore('entries').put(e);const ls=t.objectStore('lines');
+ const cur=ls.index('entryId').openKeyCursor(IDBKeyRange.only(e.id));
+ cur.onsuccess=()=>{const c=cur.result;if(c){ls.delete(c.primaryKey);c.continue()}else lines.forEach(l=>ls.put(l))};return txDone(t)}
+function putEntriesOnly(arr){const t=db.transaction('entries','readwrite');arr.forEach(e=>t.objectStore('entries').put(e));return txDone(t)}
+
+/* ---------- state ---------- */
+const S={entries:[],lines:[],by:new Map(),set:{},ui:{sort:'dateReceived',dir:-1,limit:300,collapsed:{}}};
+const DEFSET={ageMonths:6,lastJobType:'EF',lastBank:'',clientId:'',sheetId:'',sheetIds:{},lastBackup:null,consented:false};
+function rebuild(){S.by=new Map();S.lines.forEach(l=>{if(!S.by.has(l.entryId))S.by.set(l.entryId,[]);S.by.get(l.entryId).push(l)});S.by.forEach(a=>a.sort((x,y)=>(x.order||0)-(y.order||0)));hay.clear();repMap=null}
+const linesOf=e=>S.by.get(e.id)||[];
+const live=()=>S.entries.filter(e=>!e.deleted);
+const saveSet=()=>metaSet('settings',S.set);
+function diffPct(e){const sp=num(e.sellingPrice),iv=num(e.indicativeValue);return sp&&iv!=null&&sp>0?(sp-iv)/sp*100:null}
+function tickN(e){return TICKS.filter(k=>e.ticks&&e.ticks[k]).length}
+const isPAR=e=>e.jobType==='PAR';
+const complete=e=>isPAR(e)?tickN(e)===6:!!(e.ticks&&e.ticks.done);
+const statusTxt=e=>isPAR(e)?tickN(e)+'/6':(e.ticks&&e.ticks.done?'✓':'');
+function range(a,b){return a==null&&b==null?'':(b!=null&&a!=null?fmtNum(a)+'–'+fmtNum(b):fmtNum(a!=null?a:b))}
+function lineSum(e){return linesOf(e).map(l=>[l.propertyType,l.position,range(l.psf,l.psfTo)].filter(Boolean).join(' ')).filter(Boolean).join(' | ')}
+function ageInfo(iso){const d=new Date(iso+'T00:00:00'),n=new Date(todayISO()+'T00:00:00');const days=Math.round((n-d)/864e5);let t;
+ if(days<1)t='today';else if(days<14)t=days+' day'+(days>1?'s':'')+' ago';else if(days<60)t=Math.floor(days/7)+' weeks ago';else if(days<730)t=Math.floor(days/30.44)+' months ago';else t=Math.floor(days/365.25)+' years ago';
+ return{t,old:days>S.set.ageMonths*30.44}}
+const ageTag=iso=>{const a=ageInfo(iso);return `<span class="age${a.old?' old':''}">${a.t}</span>`};
+function uniqVals(f){const m=new Map();live().forEach(e=>{const v=(e[f]||'').trim();if(v)m.set(v.toLowerCase(),v)});return[...m.values()]}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg,label,fn,ms){const t=$('#toast');$('#toastTx').textContent=msg;const b=$('#toastBtn');b.textContent=label||'';b.style.display=label?'':'none';b.onclick=()=>{t.style.display='none';fn&&fn()};t.style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',ms||4000)}
+
+/* ---------- table ---------- */
+const hay=new Map();
+function hayOf(e){let h=hay.get(e.id);if(!h||h.u!==e.updatedAt){h={u:e.updatedAt,s:norm([e.project,e.developer,e.district,e.locationDetail,e.specialHighlights,e.remarks,e.ourRef,e.bank,(e.comps||[]).map(c=>c.name).join(' ')].join(' '))};h.t=h.s.split(' ');hay.set(e.id,h)}return h}
+
+/* ---------- repeats ---------- */
+let repMap=null;
+const GEN=new Set(['taman','residensi','bandar','seksyen','phase','fasa','block','blok','the','of','and','sdn','bhd','project','projek']);
+function repPairT(pa,da,pb,db){if(!pa.length||!pb.length)return false;
+ if(tokMatch(pa,pb)||tokMatch(pb,pa))return true;
+ if(da&&da===db){const na=pa.filter(t=>!GEN.has(t)),nb=pb.filter(t=>!GEN.has(t)),sh=na.filter(t=>nb.some(x=>tm(t,x))).length,mn=Math.min(na.length,nb.length);return sh>=2||(mn>0&&sh===mn)}
+ return false}
+const byOld=(a,b)=>a.dateReceived.localeCompare(b.dateReceived)||a.createdAt.localeCompare(b.createdAt);
+function getRep(){if(repMap)return repMap;const act=live().slice().sort(byOld),idx=new Map(),tk=new Map(),m=new Map();
+ const key=t=>t,CAP=120;
+ for(const e of act){const pt=toks(e.project),dv=norm(e.developer||'');tk.set(e.id,[pt,dv]);
+  const cand=new Set();const use=a=>{if(a&&a.length<=CAP)a.forEach(o=>cand.add(o))};pt.forEach(t=>{if(!GEN.has(t))use(idx.get(key(t)))});if(dv)use(idx.get('dev:'+dv));
+  const prior=[...cand].filter(o=>{const [pb,db]=tk.get(o.id);return repPairT(pt,dv,pb,db)});
+  if(prior.length)m.set(e.id,prior.sort((a,b)=>byOld(b,a)));
+  const add=k=>{if(!idx.has(k))idx.set(k,[]);const a=idx.get(k);if(a.length<=CAP&&a[a.length-1]!==e)a.push(e)};
+  pt.forEach(t=>{if(!GEN.has(t))add(key(t))});if(dv)add('dev:'+dv)}
+ repMap=m;return m}
+function shortDate(iso){const d=new Date(iso+'T00:00:00');const y=d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'';return d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+y}
+function doneBefore(e){const p=getRep().get(e.id);if(!p)return'';const o=p[0];return'Repeat · done before: '+(o.bank||'–')+', '+shortDate(o.dateReceived)+(p.length>1?' (+'+(p.length-1)+' more)':'')}
+const titleCase=t=>(t||'').replace(/\b\w/g,c=>c.toUpperCase());
+const locOf=e=>{const m=mukimOf(e.locationDetail);return[m?titleCase(m):'',e.district].filter(Boolean).join(', ')};
+function typeGroups(e){const g=new Map();linesOf(e).forEach(l=>{const k=norm(l.propertyType);if(!g.has(k))g.set(k,{t:l.propertyType||'–',sf:[],psf:[]});const x=g.get(k);[l.sf,l.sfTo].forEach(v=>v!=null&&x.sf.push(v));spPsf(l).forEach(v=>x.psf.push(v))});return[...g.values()]}
+const COLS=[['dateReceived','Date'],['ourRef','Ref'],['jobType','Job'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],['category','Category'],['','Type'],['','BUA (sf)'],['','SP psf'],['','Highlights'],['status','Status']];
+function drawHead(){$('#thead').innerHTML=COLS.map(([k,t])=>`<th data-k="${k}">${t}${S.ui.sort===k?(S.ui.dir>0?' ▲':' ▼'):''}</th>`).join('')}
+function sortVal(e,k){if(k==='status')return isPAR(e)?tickN(e):(e.ticks&&e.ticks.done?6:0);return(e[k]||'').toString().toLowerCase()}
+function fillFilters(){
+ const keep={b:$('#fBank').value,t:$('#fType').value,d:$('#fDist').value,p:$('#fPT').value,y:$('#fYear').value};
+ const opt=(label,arr)=>`<option value="">${label}</option>`+arr.map(v=>`<option>${esc(v)}</option>`).join('');
+ const pts=new Map();S.lines.forEach(l=>{const e=S.entries.find&&0;if(l.propertyType)pts.set(norm(l.propertyType),l.propertyType)});
+ $('#fBank').innerHTML=opt('Bank',uniqVals('bank').sort());$('#fType').innerHTML=opt('Type',['EF','PAR']);$('#fDist').innerHTML=opt('District',uniqVals('district').sort());
+ $('#fPT').innerHTML=opt('Property type',[...pts.values()].sort());
+ $('#fYear').innerHTML=opt('Year',[...new Set(live().map(e=>e.dateReceived.slice(0,4)))].sort().reverse());
+ $('#fBank').value=keep.b;$('#fType').value=keep.t;$('#fDist').value=keep.d;$('#fPT').value=keep.p;$('#fYear').value=keep.y;
+ const dl=(id,seed,f)=>{const m=new Map();seed.concat(f?uniqVals(f):[]).forEach(v=>m.set(v.toLowerCase(),v));$(id).innerHTML=[...m.values()].map(v=>`<option value="${esc(v)}">`).join('')};
+ dl('#dlBank',SEED_BANKS,'bank');dl('#dlDist',SEED_DIST,'district');
+ const pm=new Map();SEED_PT.concat([...pts.values()]).forEach(v=>pm.set(norm(v),v));$('#dlPT').innerHTML=[...pm.values()].map(v=>`<option value="${esc(v)}">`).join('')}
+function filtered(){
+ const q=toks($('#q').value),fb=$('#fBank').value,ft=$('#fType').value,fd=$('#fDist').value,fp=$('#fPT').value,fy=$('#fYear').value,fc=$('#fCat').value,inc=$('#fInc').checked,fr=$('#fRep').checked;
+ return live().filter(e=>{
+  if(fb&&e.bank!==fb)return false;if(ft&&e.jobType!==ft)return false;if(fd&&e.district!==fd)return false;if(fy&&e.dateReceived.slice(0,4)!==fy)return false;
+  if(fc&&e.category!==fc)return false;
+  if(inc&&complete(e))return false;
+  if(fr&&!getRep().has(e.id))return false;
+  if(fp&&!linesOf(e).some(l=>norm(l.propertyType)===norm(fp)))return false;
+  if(q.length){const h=hayOf(e);for(const t of q)if(!(h.s.includes(t)||h.t.some(x=>tm(t,x))))return false}
+  return true})}
+function drawTable(){
+ drawHead();fillFilters();
+ const list=filtered(),k=S.ui.sort,dir=S.ui.dir;
+ list.sort((a,b)=>{const m=b.dateReceived.slice(0,7).localeCompare(a.dateReceived.slice(0,7));if(m)return m;const x=sortVal(a,k),y=sortVal(b,k);return(x<y?-1:x>y?1:b.createdAt.localeCompare(a.createdAt)*(k==='dateReceived'?-dir:1))*(x===y?1:dir)});
+ $('#count').textContent=list.length+' of '+live().length+' entries';
+ let html='',rows=0,cur='',shown=0;
+ if(!list.length)html=`<tr><td colspan="13" class="mu" style="padding:24px">${live().length?'No matches.':'No entries yet. Press New entry.'}</td></tr>`;
+ for(const e of list){
+  const mk=e.dateReceived.slice(0,7);
+  if(mk!==cur){cur=mk;const n=list.filter(x=>x.dateReceived.slice(0,7)===mk).length;html+=`<tr class="mh" data-m="${mk}"><td colspan="13">${S.ui.collapsed[mk]?'▸':'▾'} ${MONTHS[+mk.slice(5)-1]} ${mk.slice(0,4)} <span class="mu">(${n})</span></td></tr>`}
+  if(S.ui.collapsed[mk])continue;
+  if(shown>=S.ui.limit)break;shown++;
+  const tg=typeGroups(e),db=doneBefore(e);
+  const col=f=>tg.map(g=>`<div class="gp">${esc(f(g))}</div>`).join('');
+  html+=`<tr class="row${db?' rep':''}" data-id="${e.id}"><td>${fmtDate(e.dateReceived)}</td><td>${esc(e.ourRef)}</td><td>${e.jobType}</td><td>${esc(e.bank)}</td><td><b>${esc(e.project)}</b>${db?`<div class="rn">${esc(db)}</div>`:''}</td><td>${esc(e.developer||'')}</td><td>${esc(locOf(e))}</td><td>${esc(e.category||'')}</td><td>${col(g=>g.t)}</td><td>${col(g=>g.sf.length?rng(g.sf):'')}</td><td>${col(g=>g.psf.length?rng(g.psf):'')}</td><td>${(e.specialHighlights||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</td><td class="${complete(e)?'ok6':''}">${statusTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`}
+ $('#tbody').innerHTML=html;
+ const total=list.filter(e=>!S.ui.collapsed[e.dateReceived.slice(0,7)]).length;
+ $('#more').innerHTML=total>shown?`<button id="moreBtn">Show more (${total-shown})</button>`:'';
+ if($('#moreBtn'))$('#moreBtn').onclick=()=>{S.ui.limit+=300;drawTable()}}
+
+/* ---------- seen before ---------- */
+function seenSearch(project,district,excludeId,developer){
+ const pq=toks(project),dq=toks(district),dv=norm(developer||''),act=live().filter(e=>e.id!==excludeId);
+ const same=pq.length?act.filter(e=>repPairT(pq,dv,toks(e.project),norm(e.developer||''))):[];const ids=new Set(same.map(e=>e.id));
+ const comp=pq.length?act.filter(e=>!ids.has(e.id)&&(e.comps||[]).some(c=>tokMatch(pq,toks(c.name)))):[];comp.forEach(e=>ids.add(e.id));
+ const srt=a=>a.sort((x,y)=>y.dateReceived.localeCompare(x.dateReceived));const dev=dv?act.filter(e=>!ids.has(e.id)&&norm(e.developer||'')===dv):[];dev.forEach(e=>ids.add(e.id));
+ const dist=dq.length?act.filter(e=>!ids.has(e.id)&&tokMatch(dq,toks(e.district))):[];
+ return{same:srt(same),comp:srt(comp),dev:srt(dev),dist:srt(dist)}}
+const mukimOf=t=>{const m=/mukim\s+([^,;()\/]+)/i.exec(t||'');return m?norm(m[1]):''};
+const lineLanded=l=>l.landed??(l.land!=null||l.landTo!=null||l.bc!=null);
+const entLanded=e=>linesOf(e).some(lineLanded);
+const compPsf=c=>c.psf!=null?c.psf:(c.price&&c.size?c.price/c.size:null);
+const CATS=['Residential','Commercial','Industrial','Mixed'];
+function spPsf(l){const sf=l.sf,sfT=l.sfTo!=null?l.sfTo:l.sf;
+ if(lineLanded(l)){const land=l.land,landT=l.landTo!=null?l.landTo:l.land,bc=l.bc;if(!(bc&&land&&sf&&l.sp!=null))return[];
+  const a=(l.sp-bc*sf)/land;const b=l.spTo!=null?(l.spTo-bc*sfT)/landT:null;return b!=null?[a,b]:[a]}
+ if(!(sf&&l.sp!=null))return[];const a=l.sp/sf;const b=l.spTo!=null?l.spTo/sfT:null;return b!=null?[a,b]:[a]}
+const rng=a=>{const lo=Math.round(Math.min(...a)),hi=Math.round(Math.max(...a));return lo===hi?fmtNum(lo):fmtNum(lo)+'–'+fmtNum(hi)};
+function bucketStats(list){const B=new Map();
+ const bk=(k,c)=>{const key=k+'|'+(c||'');if(!B.has(key))B.set(key,{k,c:c||'',cm:[],q:[],em:[],jobs:new Set()});return B.get(key)};
+ list.forEach(e=>{const k=entLanded(e)?'landed':'strata';(e.comps||[]).forEach(c=>{const p=compPsf(c);if(p!=null){const x=bk(k,e.category);x.cm.push(p);x.jobs.add(e.id)}});
+  linesOf(e).forEach(l=>{const x=bk(lineLanded(l)?'landed':'strata',e.category);[l.psf,l.psfTo].forEach(v=>{if(v!=null){x.q.push(v);x.jobs.add(e.id)}});spPsf(l).forEach(v=>{x.em.push(v);x.jobs.add(e.id)})})});
+ return[...B.values()].filter(x=>x.cm.length||x.q.length||x.em.length).sort((a,b)=>(a.k===b.k?0:a.k==='landed'?-1:1)||CATS.indexOf(a.c)-CATS.indexOf(b.c))}
+function areaHTML(title,list){if(!list.length)return'';let h='';
+ bucketStats(list).forEach(b=>{const n=b.jobs.size,parts=[];if(b.cm.length)parts.push('Comps '+rng(b.cm));if(b.em.length)parts.push('Email '+rng(b.em));if(b.q.length)parts.push('Quoted '+rng(b.q));
+  h+=`<div style="margin-top:4px"><b>${esc(title)}</b> · ${b.k}${b.c?' · '+b.c:''} <span class="mu">(${n} job${n>1?'s':''})</span></div><div class="mu">${parts.join(' · ')} psf</div>`});return h}
+function areaBox(district,mukim,excludeId){const act=live().filter(e=>e.id!==excludeId);const dq=toks(district);
+ const dl=dq.length?act.filter(e=>tokMatch(dq,toks(e.district))):[];const ml=mukim?act.filter(e=>mukimOf(e.locationDetail)===mukim):[];
+ const h=areaHTML(district.trim().replace(/\b\w/g,c=>c.toUpperCase()),dl)+areaHTML('Mukim '+mukim.replace(/\b\w/g,c=>c.toUpperCase()),ml);
+ return h?`<div class="sr"><div class="mu">Psf from your past jobs</div>${h}</div>`:''}
+function groupComps(e){const m=new Map();(e.comps||[]).forEach(c=>{const k=norm(c.name);if(!k)return;const v=m.get(k)||{n:c.name.trim(),c:0};v.c++;m.set(k,v)});return[...m.values()].map(v=>v.n+(v.c>1?' ('+v.c+')':'')).join(', ')}
+function seenHTML(r,canCopy,area){
+ const one=(e,rp)=>`<div class="sr${rp?' rp':''}"><div><b>${esc(e.project)}</b> <span class="mu">${e.jobType} · ${esc(e.bank)||'–'}</span></div>
+  <div class="mu">${fmtDate(e.dateReceived)} ${ageTag(e.dateReceived)} ${esc(e.district)}</div>
+  <div>${esc(lineSum(e))||'<span class="mu">no quote lines</span>'}</div>${groupComps(e)?`<div class="mu">Comps: ${esc(groupComps(e))}</div>`:''}
+  <div>${(e.specialHighlights||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
+  <div style="margin-top:4px">${rp?`<button class="pri" data-reuse="${e.id}">Reuse previous analysis</button>`:`<button data-copy="${e.id}">Copy into new entry</button>`}</div></div>`;
+ if(!r.same.length&&!r.dist.length&&!r.comp.length&&!(r.dev||[]).length&&!area)return'<div class="mu" style="margin-top:8px">Nothing found.</div>';
+ const sec=(h,l,f,n)=>l.length?`<h4>${h} (${l.length})</h4>`+l.slice(0,n).map(f).join(''):'';
+ return sec('Done before',r.same,e=>one(e,true),20)+(area||'')+sec('Pulled as comp',r.comp,e=>one(e),20)+sec('Same developer',r.dev||[],e=>one(e),10)+sec('Same district',r.dist,e=>one(e),30)}
+function reuseFrom(id){
+ const e=S.entries.find(x=>x.id===id);if(!e)return;
+ const data={project:e.project,developer:e.developer,district:e.district,locationDetail:e.locationDetail,category:e.category,specialHighlights:e.specialHighlights,comps:(e.comps||[]).map(c=>({...c,id:uuid()}))};
+ const lines=linesOf(e).map(l=>({...l,id:uuid()}));
+ if($('#drawer').classList.contains('open')){setForm(data,lines);refreshSeen();warnings();draftSave()}else{openForm(null,{...data,_lines:lines})}
+ $('#seenTopRes').style.display='none';toast('Reused the '+(e.bank||'earlier')+' job from '+shortDate(e.dateReceived)+'. Set the bank, date and any revised prices.',null,null,6000)}
+function copyFrom(id,intoOpenForm){
+ const e=S.entries.find(x=>x.id===id);if(!e)return;
+ const data={project:e.project,developer:e.developer,district:e.district,locationDetail:e.locationDetail,category:e.category,specialHighlights:e.specialHighlights};
+ const lines=linesOf(e).map(l=>({...l,id:uuid(),sp:null,spTo:null,iv:null}));
+ if(intoOpenForm&&$('#drawer').classList.contains('open')){setForm(data,lines);refreshSeen();warnings()}else{openForm(null,{...data,_lines:lines})}
+ $('#seenTopRes').style.display='none'}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-copy]');if(b)copyFrom(b.dataset.copy,true);const u=ev.target.closest('[data-reuse]');if(u)reuseFrom(u.dataset.reuse)});
+function refreshSeen(){const f=$('#f_project');if(!f)return;const r=seenSearch(f.value,$('#f_district').value,F.id,$('#f_developer').value);$('#seenForm').innerHTML=(f.value.trim()||$('#f_district').value.trim()||$('#f_locationDetail').value.trim()||$('#f_developer').value.trim())?seenHTML(r,true,areaBox($('#f_district').value,mukimOf($('#f_locationDetail').value),F.id)):'<div class="mu" style="margin-top:8px">Type a project or district.</div>'}
+let seenTimer;
+$('#seenQ').addEventListener('input',()=>{clearTimeout(seenTimer);seenTimer=setTimeout(()=>{const v=$('#seenQ').value,box=$('#seenTopRes');if(!v.trim()){box.style.display='none';return}const known=[...new Set(live().map(e=>mukimOf(e.locationDetail)).filter(Boolean))];const mk=mukimOf(v)||known.find(m=>tokMatch(toks(v),toks(m)))||'';box.innerHTML=seenHTML(seenSearch(v,v),true,areaBox(v,mk));box.style.display='block'},150)});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#seenTop'))$('#seenTopRes').style.display='none';if(!e.target.closest('#pill')&&!e.target.closest('#pop'))$('#pop').style.display='none'});
+
+/* ---------- form ---------- */
+const F={id:null,isNew:true,dupOk:false,created:null};
+function qlRow(l){l=l||{};const d=document.createElement('div');d.className='ql qg';d.dataset.id=l.id||uuid();
+ const landed=l.landed??(l.land!=null||l.landTo!=null||l.bc!=null);
+ const inp=(f,t)=>`<input type="number" min="0" step="any" data-f="${f}" title="${t}" aria-label="${t}" value="${l[f]??''}">`;
+ const n=(f,t,c)=>`<div class="${c||''}">${inp(f,t)}</div>`;
+ const rg=(f,t,c)=>`<div class="${c||''}"><div class="rr">${inp(f,t)}<span>–</span>${inp(f+'To',t+' to')}</div></div>`;
+ d.innerHTML=`<label class="lbtn" title="Landed (land area, build cost)"><input type="checkbox" data-landed ${landed?'checked':''}><span>L</span></label><div><input list="dlPT" data-f="propertyType" title="Property type" value="${esc(l.propertyType||'')}"></div><div><input data-f="position" title="Position / block" value="${esc(l.position||'')}"></div>${n('units','Units')}${rg('land','Land (sf)','lo')}${rg('sf','BUA (sf)')}${rg('sp','Selling price (RM)')}${n('bc','Build cost psf','lo')}<div><input data-auto="sppsf" readonly title="SP psf"></div>${rg('psf','Quoted psf')}${n('iv','IV (RM). Leave blank to use the calculated value','lo')}<div><input data-auto="diff" readonly title="Diff %"></div><button type="button" class="xbtn" data-note title="Note">✎</button><button type="button" class="danger xbtn" data-rm title="Remove line">✕</button><div class="qnr"><input data-f="lineNote" placeholder="Note" value="${esc(l.lineNote||'')}"></div>`;if(l.lineNote)d.classList.add('shn');calcLine(d);return d}
+function compRow(c){c=c||{};const d=document.createElement('div');d.className='cg crow';d.dataset.id=c.id||uuid();
+ const i=(f,t,k)=>`<div><input ${k==='n'?'type="number" min="0" step="any"':k==='d'?'type="date"':''} data-c="${f}" title="${t}" value="${esc(c[f]??'')}"></div>`;
+ d.innerHTML=i('name','Property name')+i('date','Date','d')+i('price','Price (RM)','n')+i('size','Size (sf)','n')+i('psf','psf (leave blank to use price / size)','n')+'<button type="button" class="danger xbtn" data-crm title="Remove comp">✕</button>';calcComp(d);return d}
+function calcComp(d){const g=f=>num(d.querySelector('[data-c='+f+']').value);const p=g('price'),z=g('size');d.querySelector('[data-c=psf]').placeholder=p&&z?fmtNum(p/z):''}
+function collectComps(){const el=$('#comps');if(!el)return[];return[...el.children].map(r=>{const o={id:r.dataset.id};r.querySelectorAll('[data-c]').forEach(i=>{const f=i.dataset.c;o[f]=f==='name'||f==='date'?i.value.trim():num(i.value)});return o}).filter(c=>c.name||c.price!=null||c.size!=null||c.psf!=null)}
+function effIV(l){if(l.iv!=null)return l.iv;if(l.psf==null||!l.sf)return null;return l.bc&&l.land?l.psf*l.land+l.bc*l.sf:l.psf*l.sf}
+function calcLine(d){const g=f=>num(d.querySelector('[data-f='+f+']').value);
+ const lb=d.querySelector('[data-landed]').checked;d.classList.toggle('is-landed',lb);
+ const sp=g('sp'),spTo=g('spTo'),sf=g('sf'),sfTo=g('sfTo'),land=lb?g('land'):null,bc=lb?g('bc'):null,psf=g('psf'),ivT=lb?g('iv'):null;
+ const landed=!!(bc&&land&&sf);let t='';
+ if(sp&&sf){if(landed)t=fmtNum((sp-bc*sf)/land);else{t=fmtNum(sp/sf);if(spTo)t+='–'+fmtNum(spTo/(sfTo||sf))}}
+ const auto=effIV({psf,sf,land,bc,iv:null}),iv=ivT!=null?ivT:auto;
+ d.querySelector('[data-auto=sppsf]').title=landed?'SP psf on land: (SP - build cost x BUA) / Land':'SP psf: SP / BUA';
+ d.querySelector('[data-auto=sppsf]').value=t;
+ d.querySelector('[data-f=iv]').placeholder=auto!=null?fmtNum(Math.round(auto)):'';
+ d.querySelector('[data-auto=diff]').value=sp&&iv!=null?((sp-iv)/sp*100).toFixed(1)+'%':'';anyLanded()}
+function anyLanded(){const ch=$('#cpsfH');if(ch)ch.textContent=[...document.querySelectorAll('#qls [data-landed]')].some(c=>c.checked)?'Land psf':'psf (BUA)';const w=$('#qlWrap');if(w)w.classList.toggle('any-landed',[...document.querySelectorAll('#qls [data-landed]')].some(c=>c.checked))}
+function addLine(){const last=$('#qls').lastElementChild;const type=last?last.querySelector('[data-f=propertyType]').value:'';const row=qlRow({propertyType:type,landed:last?last.querySelector('[data-landed]').checked:false});$('#qls').appendChild(row);anyLanded();const f=row.querySelector('[data-f=position]');f.focus();row.scrollIntoView({block:'nearest'});draftSave()}
+function formHTML(){return `<form id="form" autocomplete="off">
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b id="fTitle" style="font-size:16px"></b><span class="mu">Enter saves · Esc cancels</span></div>
+ <div class="g">
+  <div class="c2"><label>Date</label><input type="date" id="f_dateReceived" required></div>
+  <div class="c2"><label>Type</label><select id="f_jobType"><option>EF</option><option>PAR</option></select></div>
+  <div class="c2"><label>Our ref</label><input id="f_ourRef"></div>
+  <div class="c2"><label>Bank</label><input id="f_bank" list="dlBank"></div>
+  <div class="c4"><label>Project</label><input id="f_project" required></div>
+  <div class="c3"><label>Developer / client</label><input id="f_developer"></div>
+  <div class="c3"><label>District</label><input id="f_district" list="dlDist"></div>
+  <div class="c6"><label>Location (mukim, township, road)</label><input id="f_locationDetail"></div>
+  <div class="c2"><label>Category</label><select id="f_category"><option value=""></option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+  <div class="c6"><label>Highlights</label><input id="f_specialHighlights" placeholder="comma separated"><div id="chips" style="margin-top:4px"></div></div>
+ </div>
+ <div style="display:flex;justify-content:space-between;align-items:center"><b>Quote lines</b><button type="button" id="addLine">+ Add another line</button></div>
+ <div id="qlWrap" style="margin-top:6px"><div id="qhead" class="qg"><div></div><div>Property type</div><div>Position / block</div><div>Units</div><div class="lo">Land (sf)</div><div>BUA (sf)</div><div>Selling price (RM)</div><div class="lo">Build cost psf</div><div>SP psf</div><div>Quoted psf</div><div class="lo">IV (RM)</div><div>Diff %</div><div></div><div></div></div><div id="qls"></div></div><button type="button" id="addLine2" style="margin-bottom:10px">+ Add another line</button>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><b>Comps</b><button type="button" id="addComp">+ Add comp</button></div>
+ <div style="margin:6px 0 12px"><div id="chead" class="cg"><div>Property name</div><div>Date</div><div>Price (RM)</div><div>Size (sf)</div><div id="cpsfH">psf (BUA)</div><div></div></div><div id="comps"></div></div>
+ <div class="g">
+  <div class="c2"><label>MF</label><input id="f_mf"></div>
+  <div class="c6"><label>Remarks</label><input id="f_remarks"></div>
+  <div class="c6"><label>Notes</label><textarea id="f_notes" rows="3"></textarea></div>
+ </div>
+ <div class="ticks" id="tkPAR">${TICKS.map(k=>`<label><input type="checkbox" id="t_${k}">${k}</label>`).join('')}</div><div class="ticks" id="tkEF"><label><input type="checkbox" id="t_done">done</label></div>
+ <div id="warns"></div>
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pri" type="submit">Save</button><button type="button" id="saveAdd">Save and add another</button><button type="button" id="cancelBtn">Cancel</button><span class="grow"></span><button type="button" class="danger" id="delBtn">Delete</button></div>
+ </form>`}
+const FIELDS=['dateReceived','jobType','ourRef','bank','project','developer','district','locationDetail','category','specialHighlights','mf','remarks','notes'];
+function setForm(d,lines){FIELDS.forEach(k=>{if(d[k]!==undefined&&d[k]!==null)$('#f_'+k).value=d[k]});
+ if(d.ticks)ALLT.forEach(k=>$('#t_'+k).checked=!!d.ticks[k]);
+ if(lines){$('#qls').innerHTML='';lines.forEach(l=>$('#qls').appendChild(qlRow(l)))}
+ if(d.comps){$('#comps').innerHTML='';d.comps.forEach(c=>$('#comps').appendChild(compRow(c)))}
+ chips();diffShow();anyLanded();showTicks()}
+function showTicks(){const par=$('#f_jobType').value==='PAR';$('#tkPAR').style.display=par?'':'none';$('#tkEF').style.display=par?'none':''}
+function collect(){const d={};FIELDS.forEach(k=>d[k]=$('#f_'+k).value);d.ticks={};ALLT.forEach(k=>d.ticks[k]=$('#t_'+k).checked);d.comps=collectComps();
+ const lines=[...$('#qls').children].map((r,i)=>{const o={id:r.dataset.id,entryId:F.id,order:i};r.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;o[f]=['propertyType','lineNote','position'].includes(f)?inp.value.trim():num(inp.value)});;o.landed=r.querySelector('[data-landed]').checked;if(!o.landed){o.land=null;o.landTo=null;o.bc=null;o.iv=null}return o})
+  .filter(l=>l.bc!=null||l.propertyType||l.position||l.units!=null||l.land!=null||l.landTo!=null||l.sf!=null||l.sfTo!=null||l.sp!=null||l.spTo!=null||l.iv!=null||l.psf!=null||l.psfTo!=null||l.lineNote);
+ return{d,lines}}
+function diffShow(){document.querySelectorAll('#qls .ql').forEach(calcLine)}
+function chips(){const cnt=new Map();live().forEach(e=>(e.specialHighlights||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>cnt.set(s,(cnt.get(s)||0)+1)));
+ const have=new Set($('#f_specialHighlights').value.split(',').map(s=>s.trim().toLowerCase()));
+ $('#chips').innerHTML=[...cnt.entries()].filter(([s])=>!have.has(s.toLowerCase())).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([s])=>`<span class="tag" style="cursor:pointer" data-chip="${esc(s)}">+ ${esc(s)}</span>`).join('')}
+function median(a){const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function warnings(){const w=[],{d,lines}=collect();
+ lines.forEach(l=>{if(l.sp===0)w.push('SP is zero.');if(l.iv===0)w.push('IV is zero.')});
+ const pool=new Map();S.lines.forEach(l=>{if(l.entryId===F.id||l.psf==null)return;const e=S.by&&S.entries.find(x=>x.id===l.entryId);if(e&&e.deleted)return;const k=norm(l.propertyType);if(!pool.has(k))pool.set(k,[]);pool.get(k).push(l.psf)});
+ lines.forEach(l=>{const a=pool.get(norm(l.propertyType));if(a&&a.length>=5&&l.psf!=null){const m=median(a);if(l.psf>m*2)w.push(`psf ${fmtNum(l.psf)} looks high for ${l.propertyType} (usually ~${fmtNum(m)}).`);else if(l.psf<m*0.5)w.push(`psf ${fmtNum(l.psf)} looks low for ${l.propertyType} (usually ~${fmtNum(m)}).`)}});
+ $('#warns').innerHTML=w.map(x=>`<div class="warn">${esc(x)}</div>`).join('')+($('#dupWarn')?$('#dupWarn').outerHTML:'')}
+function draftSave(){if(!$('#drawer').classList.contains('open'))return;const{d,lines}=collect();metaSet('draft',{id:F.id,isNew:F.isNew,created:F.created,d,lines}).catch(()=>{})}
+function openForm(e,prefill,draft){
+ $('#formWrap').innerHTML=formHTML();
+ F.isNew=!e;F.id=e?e.id:uuid();F.dupOk=false;F.created=e?e.createdAt:null;
+ $('#fTitle').textContent=e?'Edit entry':'New entry';$('#delBtn').style.display=e?'':'none';
+ const base=e?e:{dateReceived:todayISO(),jobType:S.set.lastJobType||'EF',bank:S.set.lastBank||'',ticks:{}};
+ setForm({...base,...(prefill||{})},e?linesOf(e):(prefill&&prefill._lines)||[]);
+ if(draft){setForm(draft.d,draft.lines)}
+ if(!$('#qls').children.length&&F.isNew)$('#qls').appendChild(qlRow());anyLanded();
+ $('#drawer').classList.add('open');refreshSeen();warnings();
+ setTimeout(()=>$('#f_project').focus(),30)}
+function closeForm(){$('#drawer').classList.remove('open');metaDel('draft').catch(()=>{})}
+$('#formWrap').addEventListener('input',e=>{const t=e.target;if(t.closest('.ql'))calcLine(t.closest('.ql'));if(t.closest('.crow'))calcComp(t.closest('.crow'));if(t.id==='f_jobType')showTicks();
+ if(t.id==='f_project'||t.id==='f_district'||t.id==='f_bank'||t.id==='f_jobType'||t.id==='f_dateReceived'){F.dupOk=false;const dw=$('#dupWarn');dw&&dw.remove()}
+ if(t.id==='f_project'||t.id==='f_district'||t.id==='f_locationDetail'||t.id==='f_developer')refreshSeen();if(t.id==='f_specialHighlights')chips();warnings();draftSave()});
+$('#formWrap').addEventListener('click',ev=>{const t=ev.target;
+ if(t.id==='addLine'||t.id==='addLine2')addLine();
+ else if(t.dataset.note!==undefined){const q=t.closest('.ql');q.classList.toggle('shn');if(q.classList.contains('shn'))q.querySelector('[data-f=lineNote]').focus()}
+ else if(t.dataset.rm!==undefined){t.closest('.ql').remove();anyLanded();warnings();draftSave()}
+ else if(t.dataset.chip){const i=$('#f_specialHighlights');i.value=(i.value.trim().replace(/,$/,'')+(i.value.trim()?', ':'')+t.dataset.chip);chips();draftSave()}
+ else if(t.id==='addComp'){const row=compRow();$('#comps').appendChild(row);row.querySelector('[data-c=name]').focus();draftSave()}
+ else if(t.dataset.crm!==undefined){t.closest('.crow').remove();draftSave()}
+ else if(t.id==='cancelBtn')closeForm();
+ else if(t.id==='saveAdd')submitForm(true);
+ else if(t.id==='delBtn')deleteEntry(F.id);
+ else if(t.id==='dupGo'){F.dupOk=true;submitForm(F.again)}});
+$('#formWrap').addEventListener('submit',e=>{e.preventDefault();submitForm(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))$('#modal').classList.remove('open');else if($('#settings').classList.contains('open'))$('#settings').classList.remove('open');else if($('#drawer').classList.contains('open'))closeForm()}});
+function checkNeg(d,lines){const bad=[];(d.comps||[]).forEach(c=>['price','size','psf'].forEach(k=>{if(c[k]!=null&&c[k]<0)bad.push(k)}));lines.forEach(l=>['units','land','landTo','sf','sfTo','sp','spTo','bc','psf','psfTo','iv'].forEach(k=>{if(l[k]!=null&&l[k]<0)bad.push(k)}));return bad}
+async function submitForm(again){
+ const{d,lines}=collect();d.project=d.project.trim();
+ if(!d.dateReceived||!d.project){toast('Date and project are required');(!d.project?$('#f_project'):$('#f_dateReceived')).focus();return}
+ if(checkNeg(d,lines).length){toast('Negative numbers are not allowed');return}
+ if(!F.dupOk){const lim=30*864e5,dt=new Date(d.dateReceived).getTime();
+  const dup=live().find(e=>e.id!==F.id&&norm(e.project)===norm(d.project)&&e.bank===d.bank.trim()&&e.jobType===d.jobType&&Math.abs(new Date(e.dateReceived).getTime()-dt)<=lim);
+  if(dup){F.again=again;$('#dupWarn')&&$('#dupWarn').remove();$('#warns').insertAdjacentHTML('beforeend',`<div class="warn" id="dupWarn">Possible duplicate: same project, bank and type on ${fmtDate(dup.dateReceived)}. <button type="button" id="dupGo">Save anyway</button></div>`);return}}
+ const old=S.entries.find(e=>e.id===F.id),now=nowISO();
+ const e={id:F.id,schemaVersion:SCHEMA,dateReceived:d.dateReceived,ourRef:d.ourRef.trim(),jobType:d.jobType,bank:d.bank.trim(),project:d.project,developer:d.developer.trim(),district:d.district.trim(),locationDetail:d.locationDetail.trim(),category:d.category,specialHighlights:d.specialHighlights.split(',').map(s=>s.trim()).filter(Boolean).join(', '),remarks:d.remarks.trim(),sellingPrice:old?old.sellingPrice:null,indicativeValue:old?old.indicativeValue:null,compsSummary:old?old.compsSummary:'',comps:d.comps,mf:d.mf.trim(),ticks:d.ticks,notes:d.notes.trim(),createdAt:old?old.createdAt:now,updatedAt:now,deleted:false,dirty:true};
+ await commit(e,lines);
+ S.set.lastJobType=e.jobType;S.set.lastBank=e.bank;await saveSet();
+ await metaDel('draft');$('#drawer').classList.remove('open');drawTable();toast('Saved');
+ if(again)openForm(null);
+ scheduleSync(2000)}
+async function commit(e,lines){await writeEntry(e,lines);const i=S.entries.findIndex(x=>x.id===e.id);if(i<0)S.entries.push(e);else S.entries[i]=e;
+ S.lines=S.lines.filter(l=>l.entryId!==e.id).concat(lines);rebuild();renderSync()}
+async function deleteEntry(id){const e=S.entries.find(x=>x.id===id);if(!e)return;const prev={...e},ls=linesOf(e).map(l=>({...l}));
+ const n={...e,deleted:true,updatedAt:nowISO(),dirty:true};await commit(n,ls);closeForm();drawTable();
+ toast('Entry deleted','Undo',async()=>{await commit({...prev,updatedAt:nowISO(),dirty:true},ls);drawTable();scheduleSync(2000)},10000);scheduleSync(2000)}
+
+/* ---------- backup / import ---------- */
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function saveFile(name,text,type,ext){
+ if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:ext,accept:{[type]:['.'+ext]}}]});const w=await h.createWritable();await w.write(text);await w.close();return true}catch(e){if(e.name==='AbortError')return false}}
+ download(name,text,type);return true}
+async function markBackup(){S.set.lastBackup=nowISO();await saveSet();backupNote()}
+function backupNote(){const n=$('#backupNote');const lb=S.set.lastBackup;const days=lb?(Date.now()-new Date(lb))/864e5:null;
+ if(live().length&&(days===null||days>7)){n.style.display='block';n.textContent=days===null?'No backup yet. Export JSON from Settings.':'Last backup was '+Math.floor(days)+' days ago.'}else n.style.display='none'}
+async function exportJSON(){const data={app:'research-log',schema:SCHEMA,exportedAt:nowISO(),entries:S.entries,lines:S.lines};
+ if(await saveFile('solididud-'+todayISO()+'.json',JSON.stringify(data,null,1),'application/json','json')){await markBackup();toast('Backup saved')}}
+const ECOLS=['id','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf',...ALLT,'compsJson','notes','createdAt','updatedAt','deleted'];
+const LCOLS=['lineId','propertyType','position','units','land','landTo','bua','buaTo','sp','spTo','bc','quotedPsf','quotedPsfTo','iv','diffPercent','lineNote'];
+const lineDiff=l=>{const v=effIV(l);return l.sp&&v!=null?((l.sp-v)/l.sp*100).toFixed(1):''};
+const csvCell=v=>{v=v==null?'':String(v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function entryRow(e){const dp=diffPct(e);return ECOLS.map(c=>c==='compsJson'?JSON.stringify(e.comps||[]):ALLT.includes(c)?(e.ticks&&e.ticks[c]?1:0):c==='deleted'?(e.deleted?1:0):e[c])}
+async function exportCSV(){const rows=[ECOLS.concat(LCOLS)];
+ S.entries.forEach(e=>{const ls=linesOf(e);if(!ls.length)rows.push(entryRow(e).concat(LCOLS.map(()=>'')));ls.forEach(l=>rows.push(entryRow(e).concat([l.id,l.propertyType,l.position,l.units,l.land,l.landTo,l.sf,l.sfTo,l.sp,l.spTo,l.bc,l.psf,l.psfTo,l.iv,lineDiff(l),l.lineNote])))});
+ if(await saveFile('solididud-'+todayISO()+'.csv','﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv','csv')){toast('CSV saved')}}
+function parseCSV(t){t=t.replace(/^﻿/,'');const out=[];let row=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';out.push(row);row=[]}else c+=ch}
+ if(c!==''||row.length){row.push(c);out.push(row)}return out.filter(r=>r.some(x=>x!==''))}
+function fromCSV(text){const rows=parseCSV(text);const h=rows.shift();const ix=n=>h.indexOf(n);const map=new Map(),lines=[];
+ rows.forEach(r=>{const g=n=>{const i=ix(n);return i<0?'':r[i]};let id=g('id')||uuid();
+  if(!map.has(id)){const now=nowISO();map.set(id,{id,schemaVersion:SCHEMA,dateReceived:g('dateReceived')||todayISO(),ourRef:g('ourRef'),jobType:g('jobType')||'EF',bank:g('bank'),project:g('project'),developer:g('developer'),district:g('district'),locationDetail:g('locationDetail'),category:g('category'),specialHighlights:g('specialHighlights'),remarks:g('remarks'),sellingPrice:null,indicativeValue:null,compsSummary:g('compsSummary'),mf:g('mf'),ticks:Object.fromEntries(ALLT.map(k=>[k,g(k)==='1'])),comps:(()=>{try{return JSON.parse(g('compsJson')||'[]')}catch(e){return[]}})(),notes:g('notes'),createdAt:g('createdAt')||now,updatedAt:g('updatedAt')||now,deleted:g('deleted')==='1'})}
+  const L={id:g('lineId')||uuid(),entryId:id,order:lines.filter(l=>l.entryId===id).length,propertyType:g('propertyType'),position:g('position'),units:num(g('units')),land:num(g('land')),landTo:num(g('landTo')),sf:num(g('bua')||g('sf')),sfTo:num(g('buaTo')||g('sfTo')),sp:num(g('sp')),spTo:num(g('spTo')),bc:num(g('bc')),psf:num(g('quotedPsf')||g('psf')),psfTo:num(g('quotedPsfTo')||g('psfTo')),iv:num(g('iv')),lineNote:g('lineNote')};
+  if(L.bc!=null||L.propertyType||L.position||L.units!=null||L.land!=null||L.landTo!=null||L.sf!=null||L.sfTo!=null||L.sp!=null||L.spTo!=null||L.iv!=null||L.psf!=null||L.psfTo!=null||L.lineNote)lines.push(L)});
+ return{entries:[...map.values()],lines}}
+async function importFile(file){let data;const text=await file.text();
+ try{data=file.name.toLowerCase().endsWith('.csv')?fromCSV(text):JSON.parse(text);if(!Array.isArray(data.entries))throw 0}catch(e){toast('Could not read that file');return}
+ if(data.schema&&data.schema>SCHEMA){toast('File is from a newer version');return}
+ const plan={add:[],chg:[],skip:0,dup:0};
+ data.entries.forEach(e=>{const l=S.entries.find(x=>x.id===e.id);if(!l){plan.add.push(e);if(live().some(x=>norm(x.project)===norm(e.project)&&x.bank===e.bank&&x.jobType===e.jobType&&x.dateReceived===e.dateReceived))plan.dup++}
+  else if((e.updatedAt||'')>l.updatedAt)plan.chg.push(e);else plan.skip++});
+ $('#modBody').innerHTML=`<h3 style="margin-top:0">Import preview</h3><p>New: <b>${plan.add.length}</b><br>Changed (newer than yours): <b>${plan.chg.length}</b><br>Skipped (same or older): <b>${plan.skip}</b><br>Possible duplicates among new: <b>${plan.dup}</b></p><div style="display:flex;gap:8px"><button class="pri" id="impGo">Import</button><button id="impNo">Cancel</button></div>`;
+ $('#modal').classList.add('open');$('#impNo').onclick=()=>$('#modal').classList.remove('open');
+ $('#impGo').onclick=async()=>{for(const e of plan.add.concat(plan.chg)){const ls=(data.lines||[]).filter(l=>l.entryId===e.id);await commit({...e,schemaVersion:SCHEMA,dirty:true},ls)}
+  $('#modal').classList.remove('open');drawTable();toast('Imported '+(plan.add.length+plan.chg.length));scheduleSync(2000)}}
+
+/* ---------- settings ---------- */
+let persisted=null;
+function openSettings(){const s=S.set;
+ $('#stBody').innerHTML=`<div style="display:flex;justify-content:space-between"><b style="font-size:16px">Settings</b><button id="stClose">Close</button></div>
+ <h3>Storage protection</h3><div>${persisted===true?'<span style="color:var(--gr)">Granted</span>':persisted===false?'<span style="color:var(--am)">Not granted. Browser may clear data under storage pressure. Export backups.</span>':'Unknown'}</div>
+ <h3>Backup</h3><div class="mu" style="margin-bottom:6px">Last backup: ${s.lastBackup?new Date(s.lastBackup).toLocaleString('en-GB'):'never'}</div>
+ <div class="r"><button id="exJ">Export JSON</button><button id="exC">Export CSV</button><label style="margin:0"><input type="file" id="imp" accept=".json,.csv" style="display:none"><span class="btn" style="border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;background:#fff;color:var(--tx);font-size:14px">Import JSON/CSV</span></label></div>
+ <h3>Amber tag after (months)</h3><input type="number" min="1" id="age" value="${s.ageMonths}" style="width:100px">
+ <h3>Google Sheet sync</h3>
+ ${s.sheetId?`<div class="r"><a href="https://docs.google.com/spreadsheets/d/${esc(s.sheetId)}" target="_blank" rel="noopener">Open the Google Sheet</a></div><div class="r"><button id="syncNow">Sync now</button><button id="disc">Disconnect</button></div>`:`<label>OAuth Client ID</label><input id="cid" value="${esc(s.clientId)}"><div class="r" style="margin-top:8px"><button class="pri" id="conn">Connect Google Sheet</button></div>`}`;
+ $('#settings').classList.add('open');
+ $('#stClose').onclick=()=>$('#settings').classList.remove('open');
+ $('#exJ').onclick=exportJSON;$('#exC').onclick=exportCSV;
+ $('#imp').onchange=e=>{if(e.target.files[0]){importFile(e.target.files[0]);e.target.value=''}};
+ $('#age').onchange=async e=>{S.set.ageMonths=Math.max(1,+e.target.value||6);await saveSet();drawTable()};
+ if($('#conn'))$('#conn').onclick=connect;if($('#syncNow'))$('#syncNow').onclick=()=>runSync(true);
+ if($('#disc'))$('#disc').onclick=async()=>{S.set.sheetId='';S.set.sheetIds={};SYNC.tok=null;SYNC.err=null;await saveSet();renderSync();openSettings()}}
+
+/* ---------- google sync ---------- */
+const SYNC={running:false,err:null,log:[],tok:null,exp:0,client:null,gis:null,retryN:0,retryT:null,debT:null,last:null};
+const pendingN=()=>S.entries.filter(e=>e.dirty).length;
+const connected=()=>!!(S.set.clientId&&S.set.sheetId);
+const SErr=(kind,msg)=>Object.assign(new Error(msg),{kind});
+function logAdd(ok,msg){SYNC.log.unshift({t:new Date(),ok,msg});SYNC.log.length=Math.min(SYNC.log.length,10)}
+function loadGIS(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(SYNC.gis)return SYNC.gis;
+ SYNC.gis=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>{SYNC.gis=null;rej(SErr('net',navigator.onLine?'Could not reach Google':'No internet'))};document.head.appendChild(s)});return SYNC.gis}
+function getToken(interactive){
+ if(SYNC.tok&&Date.now()<SYNC.exp)return Promise.resolve(SYNC.tok);
+ return loadGIS().then(()=>new Promise((res,rej)=>{
+  if(!SYNC.client)SYNC.client=google.accounts.oauth2.initTokenClient({client_id:S.set.clientId,scope:SCOPE,
+   callback:r=>{if(r.error){SYNC.rej&&SYNC.rej(SErr('auth','Sign in again'));return}SYNC.tok=r.access_token;SYNC.exp=Date.now()+((+r.expires_in||3600)-60)*1000;SYNC.res&&SYNC.res(r.access_token)},
+   error_callback:()=>{SYNC.rej&&SYNC.rej(SErr('auth','Sign in again'))}});
+  SYNC.res=res;SYNC.rej=rej;setTimeout(()=>rej(SErr('auth','Sign in again')),interactive?120000:15000);
+  SYNC.client.requestAccessToken({prompt:interactive&&!S.set.consented?'consent':''})}))}
+async function api(method,url,body,interactive,retry){
+ if(!navigator.onLine)throw SErr('net','No internet');
+ const tok=await getToken(interactive);let r;
+ try{r=await fetch('https://sheets.googleapis.com/v4/'+url,{method,headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})}
+ catch(e){throw SErr('net',navigator.onLine?'Network error':'No internet')}
+ if(r.status===401&&!retry){SYNC.tok=null;return api(method,url,body,interactive,true)}
+ if(r.status===401)throw SErr('auth','Sign in again');
+ if(r.status===404)throw SErr('sheet','Sheet not found. Disconnect and reconnect.');
+ if(r.status===429||r.status>=500)throw SErr('server','Google busy ('+r.status+')');
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw SErr('google','Google error '+r.status+(m?': '+m:''))}
+ return r.json()}
+const HEAD_E=['id','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf',...ALLT,'compsJson','notes','createdAt','updatedAt','deleted'];
+const HEAD_L=['entryId','id','propertyType','position','units','land','landTo','bua','buaTo','sp','spTo','buildCostPsf','quotedPsf','quotedPsfTo','iv','diffPercent','lineNote'];
+const safe=v=>typeof v==='string'&&/^[=+\-@]/.test(v)?"'"+v:v;
+function buildValues(){
+ const er=S.entries.slice().sort((a,b)=>a.dateReceived.localeCompare(b.dateReceived)).map(e=>{const dp=diffPct(e);return HEAD_E.map(c=>ALLT.includes(c)?!!(e.ticks&&e.ticks[c]):c==='deleted'?!!e.deleted:safe(e[c]==null?'':e[c]))});
+ const lr=[];S.entries.forEach(e=>linesOf(e).forEach(l=>lr.push([l.entryId,l.id,safe(l.propertyType||''),safe(l.position||''),l.units??'',l.land??'',l.landTo??'',l.sf??'',l.sfTo??'',l.sp??'',l.spTo??'',l.bc??'',l.psf??'',l.psfTo??'',effIV(l)!=null?Math.round(effIV(l)):'',l.sp&&effIV(l)!=null?(l.sp-effIV(l))/l.sp:'',safe(l.lineNote||'')])));
+ const cr=[];S.entries.forEach(e=>(e.comps||[]).forEach(c=>{const p=compPsf(c);cr.push([e.id,safe(c.name||''),c.date||'',c.price??'',c.size??'',p!=null?Math.round(p*100)/100:''])}));
+ return{E:[HEAD_E,...er],L:[HEAD_L,...lr],C:[['entryId','name','date','price','size','psf'],...cr]}}
+async function createSheet(){
+ const j=await api('POST','spreadsheets',{properties:{title:'SOLIDIDUD'},sheets:[{properties:{title:'Entries',gridProperties:{frozenRowCount:1}}},{properties:{title:'QuoteLines',gridProperties:{frozenRowCount:1}}},{properties:{title:'Comps',gridProperties:{frozenRowCount:1}}}]},true);
+ const ids={e:j.sheets[0].properties.sheetId,l:j.sheets[1].properties.sheetId,c:j.sheets[2].properties.sheetId};
+ const hdr=id=>({repeatCell:{range:{sheetId:id,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});
+ const fmt=(id,col,type,pattern)=>({repeatCell:{range:{sheetId:id,startRowIndex:1,startColumnIndex:col,endColumnIndex:col+1},cell:{userEnteredFormat:{numberFormat:{type,pattern}}},fields:'userEnteredFormat.numberFormat'}});
+ await api('POST','spreadsheets/'+j.spreadsheetId+':batchUpdate',{requests:[hdr(ids.e),hdr(ids.l),hdr(ids.c),fmt(ids.c,2,'DATE','dd/mm/yyyy'),fmt(ids.e,1,'DATE','dd/mm/yyyy'),fmt(ids.l,HEAD_L.indexOf('diffPercent'),'PERCENT','0.0%'),fmt(ids.e,HEAD_E.indexOf('createdAt'),'DATE_TIME','dd/mm/yyyy hh:mm'),fmt(ids.e,HEAD_E.indexOf('updatedAt'),'DATE_TIME','dd/mm/yyyy hh:mm')]},true);
+ S.set.sheetId=j.spreadsheetId;S.set.sheetIds=ids;await saveSet()}
+async function push(interactive){
+ const id=S.set.sheetId,{E,L,C}=buildValues(),hasC=!!S.set.sheetIds.c;
+ /* v1: full rewrite of both tabs from local (local is master). Row-level upsert is a later optimisation. */
+ await api('POST','spreadsheets/'+id+':batchUpdate',{requests:[{updateSheetProperties:{properties:{sheetId:S.set.sheetIds.e,gridProperties:{rowCount:Math.max(1000,E.length+200),frozenRowCount:1}},fields:'gridProperties.rowCount,gridProperties.frozenRowCount'}},{updateSheetProperties:{properties:{sheetId:S.set.sheetIds.l,gridProperties:{rowCount:Math.max(1000,L.length+200),frozenRowCount:1}},fields:'gridProperties.rowCount,gridProperties.frozenRowCount'}}].concat(hasC?[{updateSheetProperties:{properties:{sheetId:S.set.sheetIds.c,gridProperties:{rowCount:Math.max(1000,C.length+200),frozenRowCount:1}},fields:'gridProperties.rowCount,gridProperties.frozenRowCount'}}]:[])},interactive);
+ await api('POST','spreadsheets/'+id+'/values:batchClear',{ranges:['Entries','QuoteLines'].concat(hasC?['Comps']:[])},interactive);
+ await api('POST','spreadsheets/'+id+'/values:batchUpdate',{valueInputOption:'USER_ENTERED',data:[{range:'Entries!A1',values:E},{range:'QuoteLines!A1',values:L}].concat(hasC?[{range:'Comps!A1',values:C}]:[])},interactive)}
+async function runSync(interactive){
+ if(!connected()||SYNC.running)return;clearTimeout(SYNC.retryT);SYNC.running=true;SYNC.err=null;renderSync();
+ const snap=new Map(S.entries.filter(e=>e.dirty).map(e=>[e.id,e.updatedAt]));
+ try{await push(interactive);const done=S.entries.filter(e=>e.dirty&&snap.get(e.id)===e.updatedAt);done.forEach(e=>e.dirty=false);await putEntriesOnly(done);
+  SYNC.last=new Date();SYNC.retryN=0;logAdd(true,'Synced '+S.entries.length+' entries ('+snap.size+' changed)')}
+ catch(er){SYNC.err=er;logAdd(false,er.message);
+  if(er.kind==='net'||er.kind==='server'){const d=[5,15,60,300][Math.min(SYNC.retryN++,3)];SYNC.retryT=setTimeout(()=>runSync(false),d*1000)}}
+ finally{SYNC.running=false;renderSync();drawTable()}}
+function scheduleSync(ms){clearTimeout(SYNC.debT);if(connected())SYNC.debT=setTimeout(()=>runSync(false),ms)}
+async function connect(){const id=$('#cid').value.trim();if(!id){toast('Paste the Client ID first');return}
+ S.set.clientId=id;SYNC.client=null;SYNC.tok=null;await saveSet();
+ try{await getToken(true);S.set.consented=true;await createSheet();SYNC.err=null;toast('Connected');openSettings();runSync(true)}
+ catch(er){SYNC.err=er;logAdd(false,er.message);toast(er.message);renderSync()}}
+function renderSync(){
+ const pill=$('#pill'),n=pendingN(),er=SYNC.err;let cls='',html='',title='';
+ if(!connected()){html='<span class="dot"></span>Not connected <button id="pillConn" style="padding:2px 8px">Connect Google Sheet</button>'}
+ else if(SYNC.running){html='<span class="spin"></span>Syncing'}
+ else if(er){cls='s-red';html='<span class="dot"></span>Not syncing: '+esc(er.message)}
+ else if(n){cls='s-amber';html='<span class="dot"></span>Pending '+n}
+ else{cls='s-green';html='<span class="dot"></span>Synced '+(SYNC.last?pad(SYNC.last.getHours())+':'+pad(SYNC.last.getMinutes()):'')}
+ pill.className=cls;pill.innerHTML=html;
+ const b=$('#banner');if(connected()&&er&&!SYNC.running){b.style.display='flex';$('#bannerTx').textContent='NOT SYNCING: '+er.message+'. Entries are safe on this device'+(n?' ('+n+' pending)':'')+'.';$('#bannerBtn').textContent=er.kind==='auth'||er.kind==='sheet'?'Sign in again':'Retry'}else b.style.display='none';
+ document.title=(connected()&&er?'! ':'')+'SOLIDIDUD';
+ const pb=$('#pillConn');if(pb)pb.onclick=ev=>{ev.stopPropagation();openSettings()}}
+$('#bannerBtn').onclick=async()=>{SYNC.tok=null;runSync(true)};
+$('#pill').onclick=()=>{const p=$('#pop');if(p.style.display==='block'){p.style.display='none';return}
+ const pend=S.entries.filter(e=>e.dirty);p.innerHTML='<b>Last syncs</b>'+(SYNC.log.length?SYNC.log.map(l=>`<div class="l" style="color:${l.ok?'inherit':'var(--rd)'}">${l.t.toLocaleTimeString('en-GB')} ${l.ok?'✓':'✗'} ${esc(l.msg)}</div>`).join(''):'<div class="mu">No attempts yet.</div>')+'<b style="display:block;margin-top:8px">Pending ('+pend.length+')</b>'+pend.slice(0,15).map(e=>`<div class="l">${esc(e.project)}</div>`).join('');p.style.display='block'};
+window.addEventListener('online',()=>runSync(false));
+window.addEventListener('offline',()=>renderSync());
+setInterval(()=>{if(connected()&&(pendingN()||SYNC.err))runSync(false)},5*60*1000);
+
+/* ---------- wiring ---------- */
+$('#newBtn').onclick=()=>openForm(null);$('#setBtn').onclick=openSettings;
+$('#tbody').addEventListener('click',e=>{const m=e.target.closest('tr.mh');if(m){S.ui.collapsed[m.dataset.m]=!S.ui.collapsed[m.dataset.m];drawTable();return}
+ const r=e.target.closest('tr.row');if(r)openForm(S.entries.find(x=>x.id===r.dataset.id))});
+$('#thead').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;if(S.ui.sort===k)S.ui.dir*=-1;else{S.ui.sort=k;S.ui.dir=k==='dateReceived'?-1:1}drawTable()});
+['q','fBank','fType','fDist','fPT','fYear','fCat','fInc','fRep'].forEach(id=>$('#'+id).addEventListener('input',()=>{S.ui.limit=300;drawTable()}));
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#drawer').classList.contains('open')&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&!e.target.closest('.seenp')){}});
+
+async function init(){
+ db=await openDB();
+ S.set={...DEFSET,...(await metaGet('settings',{}))};
+ S.entries=await getAll('entries');S.lines=await getAll('lines');rebuild();
+ await metaSet('schema',SCHEMA);
+ if(navigator.storage&&navigator.storage.persist){try{persisted=await navigator.storage.persist()}catch(e){persisted=false}}
+ drawTable();renderSync();backupNote();
+ const dr=await metaGet('draft',null);if(dr){const e=dr.isNew?null:S.entries.find(x=>x.id===dr.id);openForm(e,null,dr);F.id=dr.id;F.isNew=dr.isNew;toast('Draft restored')}
+ if(connected())runSync(false)}
+init().catch(e=>{document.body.insertAdjacentHTML('afterbegin','<div class="warn">Could not open local storage: '+esc(e.message||e)+'</div>')});
+window.RL={S,SYNC,runSync,commit,drawTable,rebuild,backupNote,saveSet,openSettings,exportJSON};
+</script>
+</body>
+</html>
