@@ -173,7 +173,7 @@ function toast(msg,label,fn,ms){const t=$('#toast');$('#toastTx').textContent=ms
 
 /* ---------- table ---------- */
 const hay=new Map();
-function hayOf(e){let h=hay.get(e.id);if(!h||h.u!==e.updatedAt){h={u:e.updatedAt,s:norm([e.project,e.developer,e.district,e.locationDetail,e.specialHighlights,e.remarks,e.ourRef,e.bank,(e.comps||[]).map(c=>c.name).join(' ')].join(' '))};h.t=h.s.split(' ');hay.set(e.id,h)}return h}
+function hayOf(e){let h=hay.get(e.id);if(!h||h.u!==e.updatedAt){h={u:e.updatedAt,s:norm([e.project,e.developer,e.district,e.locationDetail,e.specialHighlights,e.remarks,e.ourRef,e.refNo,e.bank,(e.comps||[]).map(c=>c.name).join(' ')].join(' '))};h.t=h.s.split(' ');hay.set(e.id,h)}return h}
 
 /* ---------- repeats ---------- */
 let repMap=null;
@@ -197,7 +197,12 @@ function doneBefore(e){const p=getRep().get(e.id);if(!p)return'';const o=p[0];re
 const titleCase=t=>(t||'').replace(/\b\w/g,c=>c.toUpperCase());
 const locOf=e=>{const m=mukimOf(e.locationDetail);return[m?titleCase(m):'',e.district].filter(Boolean).join(', ')};
 function typeGroups(e){const g=new Map();linesOf(e).forEach(l=>{const k=norm(l.propertyType);if(!g.has(k))g.set(k,{t:l.propertyType||'–',sf:[],psf:[]});const x=g.get(k);[l.sf,l.sfTo].forEach(v=>v!=null&&x.sf.push(v));spPsf(l).forEach(v=>x.psf.push(v))});return[...g.values()]}
-const COLS=[['dateReceived','Date'],['ourRef','Ref'],['jobType','Job'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],['category','Category'],['','Type'],['','BUA (sf)'],['','SP psf'],['','Highlights'],['status','Status']];
+const NOP=/^(EF|PAR)-(\d+)$/;
+function nextNo(type){let m=0;S.entries.forEach(e=>{const x=NOP.exec(e.refNo||'');if(x&&x[1]===type)m=Math.max(m,+x[2])});return type+'-'+String(m+1).padStart(2,'0')}
+async function ensureNumbers(){const need=S.entries.filter(e=>!NOP.test(e.refNo||'')).sort(byOld);if(!need.length)return;
+ for(const e of need){e.refNo=nextNo(e.jobType==='PAR'?'PAR':'EF');e.dirty=true;e.updatedAt=nowISO()}
+ await putEntriesOnly(need);rebuild()}
+const COLS=[['refNo','No.'],['dateReceived','Date'],['ourRef','Bank ref'],['jobType','Job'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],['category','Category'],['','Type'],['','BUA (sf)'],['','SP psf'],['','Highlights'],['status','Status']];
 function drawHead(){$('#thead').innerHTML=COLS.map(([k,t])=>`<th data-k="${k}">${t}${S.ui.sort===k?(S.ui.dir>0?' ▲':' ▼'):''}</th>`).join('')}
 function sortVal(e,k){if(k==='status')return isPAR(e)?tickN(e):(e.ticks&&e.ticks.done?6:0);return(e[k]||'').toString().toLowerCase()}
 function fillFilters(){
@@ -225,17 +230,17 @@ function drawTable(){
  drawHead();fillFilters();
  const list=filtered(),k=S.ui.sort,dir=S.ui.dir;
  list.sort((a,b)=>{const m=b.dateReceived.slice(0,7).localeCompare(a.dateReceived.slice(0,7));if(m)return m;const x=sortVal(a,k),y=sortVal(b,k);return(x<y?-1:x>y?1:b.createdAt.localeCompare(a.createdAt)*(k==='dateReceived'?-dir:1))*(x===y?1:dir)});
- $('#count').textContent=list.length+' of '+live().length+' entries';
+ $('#count').textContent=list.length+' of '+live().length+' entries · EF '+live().filter(e=>e.jobType!=='PAR').length+' · PAR '+live().filter(e=>e.jobType==='PAR').length;
  let html='',rows=0,cur='',shown=0;
- if(!list.length)html=`<tr><td colspan="13" class="mu" style="padding:24px">${live().length?'No matches.':'No entries yet. Press New entry.'}</td></tr>`;
+ if(!list.length)html=`<tr><td colspan="14" class="mu" style="padding:24px">${live().length?'No matches.':'No entries yet. Press New entry.'}</td></tr>`;
  for(const e of list){
   const mk=e.dateReceived.slice(0,7);
-  if(mk!==cur){cur=mk;const n=list.filter(x=>x.dateReceived.slice(0,7)===mk).length;html+=`<tr class="mh" data-m="${mk}"><td colspan="13">${S.ui.collapsed[mk]?'▸':'▾'} ${MONTHS[+mk.slice(5)-1]} ${mk.slice(0,4)} <span class="mu">(${n})</span></td></tr>`}
+  if(mk!==cur){cur=mk;const n=list.filter(x=>x.dateReceived.slice(0,7)===mk).length;html+=`<tr class="mh" data-m="${mk}"><td colspan="14">${S.ui.collapsed[mk]?'▸':'▾'} ${MONTHS[+mk.slice(5)-1]} ${mk.slice(0,4)} <span class="mu">(${n})</span></td></tr>`}
   if(S.ui.collapsed[mk])continue;
   if(shown>=S.ui.limit)break;shown++;
   const tg=typeGroups(e),db=doneBefore(e);
   const col=f=>tg.map(g=>`<div class="gp">${esc(f(g))}</div>`).join('');
-  html+=`<tr class="row${db?' rep':''}" data-id="${e.id}"><td>${fmtDate(e.dateReceived)}</td><td>${esc(e.ourRef)}</td><td>${e.jobType}</td><td>${esc(e.bank)}</td><td><b>${esc(e.project)}</b>${db?`<div class="rn">${esc(db)}</div>`:''}</td><td>${esc(e.developer||'')}</td><td>${esc(locOf(e))}</td><td>${esc(e.category||'')}</td><td>${col(g=>g.t)}</td><td>${col(g=>g.sf.length?rng(g.sf):'')}</td><td>${col(g=>g.psf.length?rng(g.psf):'')}</td><td>${(e.specialHighlights||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</td><td class="${complete(e)?'ok6':''}">${statusTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`}
+  html+=`<tr class="row${db?' rep':''}" data-id="${e.id}"><td>${esc(e.refNo||'')}</td><td>${fmtDate(e.dateReceived)}</td><td>${esc(e.ourRef)}</td><td>${e.jobType}</td><td>${esc(e.bank)}</td><td><b>${esc(e.project)}</b>${db?`<div class="rn">${esc(db)}</div>`:''}</td><td>${esc(e.developer||'')}</td><td>${esc(locOf(e))}</td><td>${esc(e.category||'')}</td><td>${col(g=>g.t)}</td><td>${col(g=>g.sf.length?rng(g.sf):'')}</td><td>${col(g=>g.psf.length?rng(g.psf):'')}</td><td>${(e.specialHighlights||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</td><td class="${complete(e)?'ok6':''}">${statusTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`}
  $('#tbody').innerHTML=html;
  const total=list.filter(e=>!S.ui.collapsed[e.dateReceived.slice(0,7)]).length;
  $('#more').innerHTML=total>shown?`<button id="moreBtn">Show more (${total-shown})</button>`:'';
@@ -330,7 +335,7 @@ function formHTML(){return `<form id="form" autocomplete="off">
  <div class="g">
   <div class="c2"><label>Date</label><input type="date" id="f_dateReceived" required></div>
   <div class="c2"><label>Type</label><select id="f_jobType"><option>EF</option><option>PAR</option></select></div>
-  <div class="c2"><label>Our ref</label><input id="f_ourRef"></div>
+  <div class="c2"><label>Bank ref</label><input id="f_ourRef"></div>
   <div class="c2"><label>Bank</label><input id="f_bank" list="dlBank"></div>
   <div class="c4"><label>Project</label><input id="f_project" required></div>
   <div class="c3"><label>Developer / client</label><input id="f_developer"></div>
@@ -377,7 +382,7 @@ function draftSave(){if(!$('#drawer').classList.contains('open'))return;const{d,
 function openForm(e,prefill,draft){
  $('#formWrap').innerHTML=formHTML();
  F.isNew=!e;F.id=e?e.id:uuid();F.dupOk=false;F.created=e?e.createdAt:null;
- $('#fTitle').textContent=e?'Edit entry':'New entry';$('#delBtn').style.display=e?'':'none';
+ $('#fTitle').textContent=e?'Edit entry'+(e.refNo?' · '+e.refNo:''):'New entry';$('#delBtn').style.display=e?'':'none';
  const base=e?e:{dateReceived:todayISO(),jobType:S.set.lastJobType||'EF',bank:S.set.lastBank||'',ticks:{}};
  setForm({...base,...(prefill||{})},e?linesOf(e):(prefill&&prefill._lines)||[]);
  if(draft){setForm(draft.d,draft.lines)}
@@ -411,6 +416,7 @@ async function submitForm(again){
   if(dup){F.again=again;$('#dupWarn')&&$('#dupWarn').remove();$('#warns').insertAdjacentHTML('beforeend',`<div class="warn" id="dupWarn">Possible duplicate: same project, bank and type on ${fmtDate(dup.dateReceived)}. <button type="button" id="dupGo">Save anyway</button></div>`);return}}
  const old=S.entries.find(e=>e.id===F.id),now=nowISO();
  const e={id:F.id,schemaVersion:SCHEMA,dateReceived:d.dateReceived,ourRef:d.ourRef.trim(),jobType:d.jobType,bank:d.bank.trim(),project:d.project,developer:d.developer.trim(),district:d.district.trim(),locationDetail:d.locationDetail.trim(),category:d.category,specialHighlights:d.specialHighlights.split(',').map(s=>s.trim()).filter(Boolean).join(', '),remarks:d.remarks.trim(),sellingPrice:old?old.sellingPrice:null,indicativeValue:old?old.indicativeValue:null,compsSummary:old?old.compsSummary:'',comps:d.comps,mf:d.mf.trim(),ticks:d.ticks,notes:d.notes.trim(),createdAt:old?old.createdAt:now,updatedAt:now,deleted:false,dirty:true};
+ e.refNo=(old&&old.jobType===e.jobType&&NOP.test(old.refNo||''))?old.refNo:nextNo(e.jobType);
  await commit(e,lines);
  S.set.lastJobType=e.jobType;S.set.lastBank=e.bank;await saveSet();
  await metaDel('draft');$('#drawer').classList.remove('open');drawTable();toast('Saved');
@@ -432,7 +438,7 @@ function backupNote(){const n=$('#backupNote');const lb=S.set.lastBackup;const d
  if(live().length&&(days===null||days>7)){n.style.display='block';n.textContent=days===null?'No backup yet. Export JSON from Settings.':'Last backup was '+Math.floor(days)+' days ago.'}else n.style.display='none'}
 async function exportJSON(){const data={app:'research-log',schema:SCHEMA,exportedAt:nowISO(),entries:S.entries,lines:S.lines};
  if(await saveFile('solididud-'+todayISO()+'.json',JSON.stringify(data,null,1),'application/json','json')){await markBackup();toast('Backup saved')}}
-const ECOLS=['id','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf',...ALLT,'compsJson','notes','createdAt','updatedAt','deleted'];
+const ECOLS=['id','refNo','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf',...ALLT,'compsJson','notes','createdAt','updatedAt','deleted'];
 const LCOLS=['lineId','propertyType','position','units','land','landTo','bua','buaTo','sp','spTo','bc','quotedPsf','quotedPsfTo','iv','diffPercent','lineNote'];
 const lineDiff=l=>{const v=effIV(l);return l.sp&&v!=null?((l.sp-v)/l.sp*100).toFixed(1):''};
 const csvCell=v=>{v=v==null?'':String(v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -445,7 +451,7 @@ function parseCSV(t){t=t.replace(/^﻿/,'');const out=[];let row=[],c='',q=false
  if(c!==''||row.length){row.push(c);out.push(row)}return out.filter(r=>r.some(x=>x!==''))}
 function fromCSV(text){const rows=parseCSV(text);const h=rows.shift();const ix=n=>h.indexOf(n);const map=new Map(),lines=[];
  rows.forEach(r=>{const g=n=>{const i=ix(n);return i<0?'':r[i]};let id=g('id')||uuid();
-  if(!map.has(id)){const now=nowISO();map.set(id,{id,schemaVersion:SCHEMA,dateReceived:g('dateReceived')||todayISO(),ourRef:g('ourRef'),jobType:g('jobType')||'EF',bank:g('bank'),project:g('project'),developer:g('developer'),district:g('district'),locationDetail:g('locationDetail'),category:g('category'),specialHighlights:g('specialHighlights'),remarks:g('remarks'),sellingPrice:null,indicativeValue:null,compsSummary:g('compsSummary'),mf:g('mf'),ticks:Object.fromEntries(ALLT.map(k=>[k,g(k)==='1'])),comps:(()=>{try{return JSON.parse(g('compsJson')||'[]')}catch(e){return[]}})(),notes:g('notes'),createdAt:g('createdAt')||now,updatedAt:g('updatedAt')||now,deleted:g('deleted')==='1'})}
+  if(!map.has(id)){const now=nowISO();map.set(id,{id,schemaVersion:SCHEMA,refNo:g('refNo'),dateReceived:g('dateReceived')||todayISO(),ourRef:g('ourRef'),jobType:g('jobType')||'EF',bank:g('bank'),project:g('project'),developer:g('developer'),district:g('district'),locationDetail:g('locationDetail'),category:g('category'),specialHighlights:g('specialHighlights'),remarks:g('remarks'),sellingPrice:null,indicativeValue:null,compsSummary:g('compsSummary'),mf:g('mf'),ticks:Object.fromEntries(ALLT.map(k=>[k,g(k)==='1'])),comps:(()=>{try{return JSON.parse(g('compsJson')||'[]')}catch(e){return[]}})(),notes:g('notes'),createdAt:g('createdAt')||now,updatedAt:g('updatedAt')||now,deleted:g('deleted')==='1'})}
   const L={id:g('lineId')||uuid(),entryId:id,order:lines.filter(l=>l.entryId===id).length,propertyType:g('propertyType'),position:g('position'),units:num(g('units')),land:num(g('land')),landTo:num(g('landTo')),sf:num(g('bua')||g('sf')),sfTo:num(g('buaTo')||g('sfTo')),sp:num(g('sp')),spTo:num(g('spTo')),bc:num(g('bc')),psf:num(g('quotedPsf')||g('psf')),psfTo:num(g('quotedPsfTo')||g('psfTo')),iv:num(g('iv')),lineNote:g('lineNote')};
   if(L.bc!=null||L.propertyType||L.position||L.units!=null||L.land!=null||L.landTo!=null||L.sf!=null||L.sfTo!=null||L.sp!=null||L.spTo!=null||L.iv!=null||L.psf!=null||L.psfTo!=null||L.lineNote)lines.push(L)});
  return{entries:[...map.values()],lines}}
@@ -460,7 +466,7 @@ function previewImport(data,title,onGo){
  $('#modBody').innerHTML=`<h3 style="margin-top:0">${title||'Import preview'}</h3><p>New: <b>${plan.add.length}</b><br>Changed (newer than yours): <b>${plan.chg.length}</b><br>Skipped (same or older): <b>${plan.skip}</b><br>Possible duplicates among new: <b>${plan.dup}</b></p><div style="display:flex;gap:8px"><button class="pri" id="impGo">Import</button><button id="impNo">Cancel</button></div>`;
  $('#modal').classList.add('open');$('#impNo').onclick=()=>$('#modal').classList.remove('open');
  $('#impGo').onclick=async()=>{if(onGo)await onGo();for(const e of plan.add.concat(plan.chg)){const ls=(data.lines||[]).filter(l=>l.entryId===e.id);await commit({...e,schemaVersion:SCHEMA,dirty:true},ls)}
-  $('#modal').classList.remove('open');drawTable();toast((title?'Restored ':'Imported ')+(plan.add.length+plan.chg.length));scheduleSync(2000)}}
+  $('#modal').classList.remove('open');drawTable();await ensureNumbers();toast((title?'Restored ':'Imported ')+(plan.add.length+plan.chg.length));scheduleSync(2000)}}
 
 /* ---------- settings ---------- */
 let persisted=null;
@@ -507,7 +513,7 @@ async function api(method,url,body,interactive,retry){
  if(r.status===429||r.status>=500)throw SErr('server','Google busy ('+r.status+')');
  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(_){}throw SErr('google','Google error '+r.status+(m?': '+m:''))}
  return r.json()}
-const H_BASE=['id','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf'];
+const H_BASE=['refNo','id','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf'];
 const H_TAIL=['compsJson','notes','createdAt','updatedAt','deleted'];
 const HEAD_EF=[...H_BASE,'done',...H_TAIL],HEAD_PAR=[...H_BASE,...TICKS,...H_TAIL];
 const HEAD_L=['entryId','id','propertyType','position','units','land','landTo','bua','buaTo','sp','spTo','buildCostPsf','quotedPsf','quotedPsfTo','iv','diffPercent','lineNote'];
@@ -521,7 +527,7 @@ function buildValues(){
 const hdrReq=id=>({repeatCell:{range:{sheetId:id,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});
 const fmtReq=(id,col,type,pattern)=>({repeatCell:{range:{sheetId:id,startRowIndex:1,startColumnIndex:col,endColumnIndex:col+1},cell:{userEnteredFormat:{numberFormat:{type,pattern}}},fields:'userEnteredFormat.numberFormat'}});
 function formatReqs(ids){const r=[ids.ef,ids.par,ids.l,ids.c].map(hdrReq);r.push(fmtReq(ids.c,2,'DATE','dd/mm/yyyy'),fmtReq(ids.l,HEAD_L.indexOf('diffPercent'),'PERCENT','0.0%'));
- [[ids.ef,HEAD_EF],[ids.par,HEAD_PAR]].forEach(([id,H])=>r.push(fmtReq(id,1,'DATE','dd/mm/yyyy'),fmtReq(id,H.indexOf('createdAt'),'DATE_TIME','dd/mm/yyyy hh:mm'),fmtReq(id,H.indexOf('updatedAt'),'DATE_TIME','dd/mm/yyyy hh:mm')));return r}
+ [[ids.ef,HEAD_EF],[ids.par,HEAD_PAR]].forEach(([id,H])=>r.push(fmtReq(id,H.indexOf('dateReceived'),'DATE','dd/mm/yyyy'),fmtReq(id,H.indexOf('createdAt'),'DATE_TIME','dd/mm/yyyy hh:mm'),fmtReq(id,H.indexOf('updatedAt'),'DATE_TIME','dd/mm/yyyy hh:mm')));return r}
 const tabsOk=()=>{const i=S.set.sheetIds||{};return i.ef!=null&&i.par!=null&&i.l!=null&&i.c!=null};
 async function createSheet(){
  const tab=t=>({properties:{title:t,gridProperties:{frozenRowCount:1}}});
@@ -580,7 +586,7 @@ async function restoreFromSheet(){
   E.slice(1).filter(r=>gv(r,'id')).forEach(r=>{entries.push((()=>{let comps=[];try{comps=JSON.parse(gv(r,'compsJson')||'[]')}catch(_){}
    if(!comps.length)comps=cmBy[T(gv(r,'id'))]||[];
    const ticks={};ALLT.forEach(k=>ticks[k]=B(gv(r,k)));const dr=gv(r,'dateReceived');
-   return{id:T(gv(r,'id')),schemaVersion:SCHEMA,dateReceived:typeof dr==='number'?toISOd(dr).slice(0,10):T(dr),ourRef:T(gv(r,'ourRef')),jobType:T(gv(r,'jobType'))||'EF',bank:T(gv(r,'bank')),project:T(gv(r,'project')),developer:T(gv(r,'developer')),district:T(gv(r,'district')),locationDetail:T(gv(r,'locationDetail')),category:T(gv(r,'category')),specialHighlights:T(gv(r,'specialHighlights')),remarks:T(gv(r,'remarks')),sellingPrice:null,indicativeValue:null,compsSummary:'',comps,mf:T(gv(r,'mf')),ticks,notes:T(gv(r,'notes')),createdAt:toISOd(gv(r,'createdAt'))||nowISO(),updatedAt:toISOd(gv(r,'updatedAt'))||nowISO(),deleted:B(gv(r,'deleted'))}})())})});
+   return{id:T(gv(r,'id')),refNo:T(gv(r,'refNo')),schemaVersion:SCHEMA,dateReceived:typeof dr==='number'?toISOd(dr).slice(0,10):T(dr),ourRef:T(gv(r,'ourRef')),jobType:T(gv(r,'jobType'))||'EF',bank:T(gv(r,'bank')),project:T(gv(r,'project')),developer:T(gv(r,'developer')),district:T(gv(r,'district')),locationDetail:T(gv(r,'locationDetail')),category:T(gv(r,'category')),specialHighlights:T(gv(r,'specialHighlights')),remarks:T(gv(r,'remarks')),sellingPrice:null,indicativeValue:null,compsSummary:'',comps,mf:T(gv(r,'mf')),ticks,notes:T(gv(r,'notes')),createdAt:toISOd(gv(r,'createdAt'))||nowISO(),updatedAt:toISOd(gv(r,'updatedAt'))||nowISO(),deleted:B(gv(r,'deleted'))}})())})});
   const hL=L[0]||[],jx={};hL.forEach((h,i)=>jx[h]=i);const lv=(r,h)=>r[jx[h]];
   const byE={};L.slice(1).filter(r=>lv(r,'entryId')&&lv(r,'id')).forEach(r=>{const k=T(lv(r,'entryId'));(byE[k]=byE[k]||[]).push(r)});
   const lines=[];Object.keys(byE).forEach(k=>byE[k].forEach((r,i)=>{
@@ -624,7 +630,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#drawer').classLi
 async function init(){
  db=await openDB();
  S.set={...DEFSET,...(await metaGet('settings',{}))};
- S.entries=await getAll('entries');S.lines=await getAll('lines');rebuild();
+ S.entries=await getAll('entries');S.lines=await getAll('lines');rebuild();await ensureNumbers();
  await metaSet('schema',SCHEMA);
  if(navigator.storage&&navigator.storage.persist){try{persisted=await navigator.storage.persist()}catch(e){persisted=false}}
  drawTable();renderSync();backupNote();
