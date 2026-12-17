@@ -204,7 +204,7 @@ button.hl.rp.on .lp{opacity:0}button.hl.rp.on text{transform:scale(1.3)}
 #formWrap.locked label.ck{cursor:pointer}
 .ghost .gc{position:absolute;inset:0;border-radius:inherit;pointer-events:none}.ghost .gi{position:relative;z-index:1}
 .gg{position:fixed;z-index:57;pointer-events:none;transform:translate(-50%,-50%);font-size:11px;font-weight:700;color:var(--rn);line-height:1}
-button.hl.rp{width:34px;justify-content:center;padding:0;font-size:11px;font-weight:700;color:var(--rn);border-color:var(--rpbd);background:var(--rpbg);margin-left:8px}
+button.hl.rp{position:relative;top:-1px;width:34px;justify-content:center;padding:2px 0 0;font-size:11px;font-weight:700;color:var(--rn);border-color:var(--rpbd);background:var(--rpbg);margin-left:8px}
 button.hl.rp:hover{border-color:var(--rn);background:var(--rep2)}button.hl.rp.on{color:transparent}
 #hc.down,#hc.up,#hc.out{animation:none}#hc.rpc .rb,#hc.rpc .rl{animation:none}
 #hc.ar::before{animation:arIn .22s ease both}
@@ -212,9 +212,9 @@ button.hl.rp:hover{border-color:var(--rn);background:var(--rep2)}button.hl.rp.on
 label.ck{display:flex;align-items:center;gap:8px;margin:0;color:var(--tx);font-size:13px;cursor:pointer;position:relative}
 label.ck input.rtc{position:absolute;left:0;top:50%;transform:translateY(-50%);width:22px!important;height:22px!important;opacity:0;margin:0;cursor:pointer;z-index:1}
 .rtk{position:relative;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--tick);background:var(--card);display:inline-flex;align-items:center;justify-content:center;flex:none;transition:border-color .2s,transform .15s}
-.rtk svg{width:13px;height:13px;overflow:visible}.rtk svg path{stroke:var(--ink)!important;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .18s ease}
-.rtc:checked+.rtk{border-color:var(--ink);background:var(--card)}.rtc:checked+.rtk svg path{stroke-dashoffset:0}
-.rtk::before{content:"";position:absolute;inset:-1.5px;border-radius:50%;opacity:0;pointer-events:none;background:conic-gradient(var(--ink) 0 50%,var(--tick) 50% 100%);-webkit-mask:radial-gradient(circle,transparent 8.5px,#000 9px);mask:radial-gradient(circle,transparent 8.5px,#000 9px)}
+.rtk svg{width:13px;height:13px;overflow:visible}.rtk svg path{stroke:var(--gr)!important;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .18s ease}
+.rtc:checked+.rtk{border-color:var(--gr);background:var(--card)}.rtc:checked+.rtk svg path{stroke-dashoffset:0}
+.rtk::before{content:"";position:absolute;inset:-1.5px;border-radius:50%;opacity:0;pointer-events:none;background:conic-gradient(var(--gr) 0 50%,var(--tick) 50% 100%);-webkit-mask:radial-gradient(circle,transparent 8.5px,#000 9px);mask:radial-gradient(circle,transparent 8.5px,#000 9px)}
 .rtk.anim::before{animation:rtSpin .46s cubic-bezier(.45,.05,.3,1) both}
 .rtk.anim svg{animation:rtPop .5s cubic-bezier(.2,.9,.25,1.25) .4s both}
 .rtk.anim svg path{animation:rtDraw .32s cubic-bezier(.3,.7,.2,1) .4s both;transition:none}
@@ -222,7 +222,7 @@ label.ck input.rtc{position:absolute;left:0;top:50%;transform:translateY(-50%);w
 @keyframes rtPop{0%{transform:scale(.2)}100%{transform:scale(1)}}
 @keyframes rtDraw{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}
 :root[data-motion=reduce] .rtk.anim::before,:root[data-motion=reduce] .rtk.anim svg,:root[data-motion=reduce] .rtk.anim svg path{animation:none}
-label.ck:hover .rtk{border-color:var(--ink)}label.ck:active .rtk{transform:scale(.92)}
+label.ck:hover .rtk{border-color:var(--gr)}label.ck:active .rtk{transform:scale(.92)}
 .rtc:focus-visible+.rtk{outline:2px solid var(--focus);outline-offset:2px}.rtc:disabled+.rtk{opacity:.55}
 </style>
 </head>
@@ -578,7 +578,7 @@ function warnings(){const w=[],{d,lines}=collect();
 function draftSave(){if(F.locked||!$('#drawer').classList.contains('open'))return;const{d,lines}=collect();metaSet('draft',{id:F.id,isNew:F.isNew,created:F.created,d,lines}).catch(()=>{})}
 const MOT=()=>document.documentElement.dataset.motion==='reduce';
 const OVP={drawer:'.dr',settings:'.st',modal:'.mod'},OVO={};
-let ORG=null;const mkOrg=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el),row=el.tagName==='TR';return{top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height,html:el.id==='newBtn'?el.innerHTML:'',bg:row?getComputedStyle(document.documentElement).getPropertyValue('--card')||'#fff':c.backgroundColor,rad:row?'8px':Math.min(r.width,r.height)/2+'px'}},setOrg=el=>{ORG=mkOrg(el)},takeOrg=()=>{const r=ORG;ORG=null;return r};
+let ORG=null;const mkOrg=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el),row=el.tagName==='TR';return{top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height,el:row?null:el,html:(el.id==='newBtn'||el.id==='setBtn')?el.innerHTML:'',bg:row?getComputedStyle(document.documentElement).getPropertyValue('--card')||'#fff':c.backgroundColor,rad:row?'8px':Math.min(r.width,r.height)/2+'px'}},setOrg=el=>{ORG=mkOrg(el)},takeOrg=()=>{const r=ORG;ORG=null;return r};
 const insetOf=(pn,r)=>{const p=pn.getBoundingClientRect();return `inset(${r.top-p.top}px ${p.right-r.right}px ${p.bottom-r.bottom}px ${r.left-p.left}px round ${Math.min(r.height,r.width)/2}px)`};
 /* ---- shapeshift engine ---- */
 const KIDS=(id,pn)=>id==='drawer'?[...pn.querySelectorAll('#form > *, .seenp')]:[...pn.children];
@@ -603,7 +603,7 @@ const CARDR={drawer:'18px',settings:'0px',modal:'10px'};
 function reveal(kids,ease){kids.forEach((k,i)=>{const a=k.animate([{opacity:0,transform:'translateY(8px) scale(.985)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:340,delay:Math.min(i,8)*32,easing:ease,fill:'backwards'});a.onfinish=()=>{k.style.opacity=''}})}
 function panelOpen(id,ov,pn,rect,o){
  const to=pn.getBoundingClientRect(),pc=getComputedStyle(pn),kids=KIDS(id,pn);o.kids=kids;pn.style.opacity='0';kids.forEach(k=>k.style.opacity='0');
- const g=mkGhost(rect);o.ghost=g;
+ if(rect.el)rect.el.style.visibility='hidden';const g=mkGhost(rect);o.ghost=g;
  const m=shapeGo(g,rect,to,{bgFrom:rect.bg,bgTo:pc.backgroundColor,radFrom:rect.rad,radTo:CARDR[id],shadowTo:'0 24px 70px rgba(0,0,0,.35)',borderTo:pc.borderTopColor,dur:700});o.m=m;o.anims.push(...m.A);
  if(rect.html)g.querySelector('.gi').animate([{transform:'rotate(0)',opacity:1},{transform:'rotate(135deg) scale(.5)',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'});
  m.end.then(()=>{if(OVO[id]!==o||o.closing)return;m.stop();pn.style.opacity='';g.remove();o.ghost=null;reveal(kids,'cubic-bezier(.2,.85,.2,1)')})}
@@ -621,7 +621,7 @@ function drawerPop(pn,o,b,fin){killGhost(o,null);
  const a=pn.animate([{transform:'scale(1)',opacity:1,offset:0},{transform:'scale(1.04)',opacity:1,offset:.4,easing:'ease-in'},{transform:'scale(1.1)',opacity:0,offset:1}],{duration:320,fill:'forwards'});
  ring.animate([{transform:'scale(1)',opacity:0,offset:0},{transform:'scale(1.01)',opacity:.7,offset:.4},{transform:'scale(1.2)',opacity:0,offset:1}],{duration:320,fill:'forwards'});
  o.anims=[b,a];a.onfinish=()=>{ring.remove();o.ghost=null;fin()}}
-function showOv(id,rect){const ov=$('#'+id),pn=ov.querySelector(OVP[id]);if(OVO[id]){OVO[id].anims&&OVO[id].anims.forEach(a=>a.cancel());killGhost(OVO[id],pn)}ov.classList.add('open');
+function showOv(id,rect){const ov=$('#'+id),pn=ov.querySelector(OVP[id]);if(OVO[id]&&OVO[id].rect&&OVO[id].rect.el)OVO[id].rect.el.style.visibility='';if(OVO[id]){OVO[id].anims&&OVO[id].anims.forEach(a=>a.cancel());killGhost(OVO[id],pn)}ov.classList.add('open');
  if(id==='modal'&&!rect){const cx=innerWidth/2,cy=innerHeight/2;rect={left:cx-12,top:cy-12,right:cx+12,bottom:cy+12,width:24,height:24,html:'',bg:getComputedStyle(document.documentElement).getPropertyValue('--card')||'#fff',rad:'12px'}}
  const o=OVO[id]={rect,anims:[]};if(MOT())return;
  const ease='cubic-bezier(.2,.8,.2,1)';
@@ -629,7 +629,7 @@ function showOv(id,rect){const ov=$('#'+id),pn=ov.querySelector(OVP[id]);if(OVO[
  if(rect&&rect.width){panelOpen(id,ov,pn,rect,o);return}
  o.anims.push(pn.animate([{opacity:0,transform:'translateY(14px) scale(.98)'},{opacity:1,transform:'none'}],{duration:260,easing:ease}))}
 function hideOv(id,done,mode,mrect){const ov=$('#'+id);if(!ov.classList.contains('open'))return;const o=OVO[id]||(OVO[id]={rect:null,anims:[]});if(o.closing)return;const pn=ov.querySelector(OVP[id]);
- const fin=()=>{ov.classList.remove('open');(o.anims||[]).forEach(a=>a.cancel());killGhost(o,pn);OVO[id]=null;done&&done()};
+ const fin=()=>{if(o.rect&&o.rect.el)o.rect.el.style.visibility='';ov.classList.remove('open');(o.anims||[]).forEach(a=>a.cancel());killGhost(o,pn);OVO[id]=null;done&&done()};
  if(MOT()){fin();return}
  o.cur=o.ghost?o.ghost.getBoundingClientRect():null;
  o.closing=true;(o.anims||[]).forEach(a=>a.cancel());killGhost(o,null);
@@ -656,7 +656,7 @@ function openForm(e,prefill,draft){
  if(!$('#qls').children.length&&F.isNew)$('#qls').appendChild(qlRow());anyLanded();
  F.refNo=e?e.refNo:'';applyLock(!!e&&!draft&&!prefill);F.snap=draft?'':snapNow();showOv('drawer',takeOrg());refreshSeen();warnings();
  setTimeout(()=>{if(!F.locked)$('#f_project').focus({preventScroll:true})},MOT()?30:600)}
-function instOv(id){const ov=$('#'+id);if(!ov.classList.contains('open'))return;const o=OVO[id];if(o){(o.anims||[]).forEach(a=>a.cancel());killGhost(o,id==='drawer'?ov.querySelector(OVP[id]):null)}ov.classList.remove('open');OVO[id]=null;if(id==='drawer'&&!MIN)metaDel('draft').catch(()=>{})}
+function instOv(id){const ov=$('#'+id);if(!ov.classList.contains('open'))return;const o=OVO[id];if(o){(o.anims||[]).forEach(a=>a.cancel());killGhost(o,id==='drawer'?ov.querySelector(OVP[id]):null)}if(o&&o.rect&&o.rect.el)o.rect.el.style.visibility='';ov.classList.remove('open');OVO[id]=null;if(id==='drawer'&&!MIN)metaDel('draft').catch(()=>{})}
 function syncHome(){const r=$('#hph').getBoundingClientRect(),h=$('#home');h.style.left=r.left+'px';h.style.top=r.top+'px';h.style.height=r.height+'px'}
 function resetView(){if(isDirty())stashMin();['drawer','settings','modal'].forEach(instOv);updDot();closeSeen();closeHc(true);['#pop','#sp','#tt'].forEach(i=>$(i).style.display='none');window.scrollTo(0,0);syncHome()}
 function goHome(){if(MOT()){resetView();return}
@@ -774,7 +774,7 @@ function previewImport(data,title,onGo){
 let persisted=null;
 function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('sd_theme',t)}catch(e){}}
 function openSettings(){const s=S.set;
- $('#stBody').innerHTML=`<div style="display:flex;justify-content:space-between"><b style="font-size:16px">Settings</b><button id="stClose">Close</button></div>
+ $('#stBody').innerHTML=`<div style="display:flex;justify-content:space-between"><b style="font-size:16px">Settings</b><button class="ib" id="stClose" aria-label="Close" title="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <h3>Appearance</h3><label class="sw"><input type="checkbox" id="dark">Dark mode</label>
  <label class="sw" style="margin-top:10px"><input type="checkbox" id="redm">Reduce animations</label>
  <h3>Highlights popover</h3><select id="hld" style="width:140px"><option value="down">Opens down</option><option value="up">Opens up</option></select>
