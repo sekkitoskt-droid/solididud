@@ -117,8 +117,11 @@ button.st.off{animation:fillOff .22s ease}
 .sr.jb{cursor:pointer}.sr.jb:hover{background:var(--hov)}.jh{font-weight:600;margin:0 0 6px;font-size:13px}
 #fBtn{position:relative}
 #fBadge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--rd);color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;line-height:1}
-#fWrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:0;opacity:0;overflow:hidden;visibility:hidden;padding:2px 0;transition:max-width .4s ease,opacity .25s ease,visibility 0s .4s}
-#fWrap.open{max-width:1500px;opacity:1;visibility:visible;transition:max-width .4s ease,opacity .25s ease,visibility 0s}
+#fWrap{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;height:36px;max-width:0;opacity:0;overflow:hidden;visibility:hidden;padding:2px 0;transition:max-width .4s ease,opacity .25s ease,visibility 0s .4s}
+#fWrap>*{transform:translateX(-28px);opacity:0;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .22s ease}
+#fWrap.open>*{transform:none;opacity:1}
+#fWrap.open>*:nth-child(2){transition-delay:.04s}#fWrap.open>*:nth-child(3){transition-delay:.08s}#fWrap.open>*:nth-child(4){transition-delay:.12s}#fWrap.open>*:nth-child(5){transition-delay:.16s}#fWrap.open>*:nth-child(6){transition-delay:.2s}#fWrap.open>*:nth-child(7){transition-delay:.24s}#fWrap.open>*:nth-child(8){transition-delay:.28s}
+#fWrap.open{flex-wrap:wrap;height:auto;max-width:1500px;opacity:1;visibility:visible;transition:max-width .4s ease,opacity .25s ease,visibility 0s}
 .sw{display:flex;align-items:center;gap:10px;margin:0;color:var(--tx);font-size:14px;cursor:pointer}
 .sw input{appearance:none;-webkit-appearance:none;width:38px;height:22px;padding:0;border:0;border-radius:11px;background:var(--tick);position:relative;cursor:pointer;transition:background .2s}
 .sw input::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -139,7 +142,6 @@ button.st.off{animation:fillOff .22s ease}
 </header>
 <div class="toolbar">
   <div class="tabs" id="tabs"><button type="button" data-p="EF">EF</button><button type="button" data-p="PAR">PAR</button></div>
-  <span class="mu" id="count"></span>
   <button class="ib" id="fBtn" title="Filters" aria-label="Filters"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V20l-4-2v-4.5L3 5z"/></svg><span id="fBadge"></span></button>
   <input type="search" id="q" style="display:none">
   <div id="fWrap">
@@ -148,6 +150,7 @@ button.st.off{animation:fillOff .22s ease}
   <label style="display:flex;gap:4px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" id="fRep">Repeats only</label>
   <button type="button" id="fClear">Clear</button>
   </div>
+  <span class="mu" id="count" style="margin-left:auto"></span>
 </div>
 <main><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table><div id="more" style="text-align:center;margin:12px"></div></main>
 
@@ -219,7 +222,11 @@ const HELP=[['Z','New Instruction','Received instruction'],['DR','Initiate Docum
 const TICKSVG='<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" pathLength="1" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const STEPN=['Site inspection','Drafting report','Under checking','PAR checked','PAR signed','Emailed to banker'],STEPS=['Site visit','Draft','Checking','Checked','Signed','Emailed'];
 function stepDates(e){return TICKS.map(k=>e.stepDates&&e.stepDates[k]).filter(Boolean).sort()}
-function turnover(e){if(!e.dateReceived)return null;const d=stepDates(e),done=tickN(e)===6&&d.length>0;const a=new Date(e.dateReceived+'T00:00:00'),b=done?new Date(d[d.length-1]+'T00:00:00'):new Date(todayISO()+'T00:00:00');return{days:Math.max(0,Math.round((b-a)/864e5)),done}}
+const DEFHOL=["2026-01-01 New Year's Day", '2026-02-01 Thaipusam / Federal Territory Day', '2026-02-02 Federal Territory Day (replacement)', '2026-02-17 Chinese New Year', '2026-02-18 Chinese New Year', '2026-03-07 Nuzul Al-Quran', '2026-03-20 Hari Raya Aidilfitri (additional)', '2026-03-21 Hari Raya Aidilfitri', '2026-03-22 Hari Raya Aidilfitri', '2026-05-01 Labour Day', '2026-05-27 Hari Raya Aidiladha', '2026-05-31 Wesak Day', "2026-06-01 Agong's Birthday", '2026-06-17 Awal Muharram', '2026-08-25 Maulidur Rasul', '2026-08-31 National Day', '2026-09-16 Malaysia Day', '2026-11-08 Deepavali', '2026-12-25 Christmas Day', "2027-01-01 New Year's Day", '2027-01-22 Thaipusam', '2027-02-01 Federal Territory Day', '2027-02-06 Chinese New Year', '2027-02-07 Chinese New Year', '2027-02-24 Nuzul Al-Quran', '2027-03-10 Hari Raya Aidilfitri', '2027-03-11 Hari Raya Aidilfitri', '2027-05-01 Labour Day', '2027-05-17 Hari Raya Aidiladha', '2027-05-20 Wesak Day', '2027-06-06 Awal Muharram', "2027-06-07 Agong's Birthday", '2027-08-15 Maulidur Rasul', '2027-08-31 National Day', '2027-09-16 Malaysia Day', '2027-10-28 Deepavali', '2027-12-25 Christmas Day'];
+const holSet=()=>new Set((S.set.holidays||DEFHOL).map(l=>(String(l).match(/\d{4}-\d\d-\d\d/)||[''])[0]).filter(Boolean));
+function workDays(a,b){const H=holSet();let n=0;const d=new Date(a+'T00:00:00'),end=new Date(b+'T00:00:00');for(d.setDate(d.getDate()+1);d<=end;d.setDate(d.getDate()+1)){const w=d.getDay();if(w===0||w===6)continue;const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!H.has(iso))n++}return n}
+const tatPct=n=>n<=3?100:Math.round(300/n);
+function turnover(e){if(!e.dateReceived)return null;const d=stepDates(e),done=tickN(e)===6&&d.length>0;const a=new Date(e.dateReceived+'T00:00:00'),b=done?new Date(d[d.length-1]+'T00:00:00'):new Date(todayISO()+'T00:00:00');const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');const n=b>a?workDays(iso(a),iso(b)):0;return{days:n,pct:tatPct(n),done}}
 const fmtLong=iso=>{const d=iso.split('-');return +d[2]+' '+MONTHS[+d[1]-1].slice(0,3)+' '+d[0]};
 const turnTxt=e=>{const t=turnover(e);if(!t)return'';return(t.days===0?'Same day':t.days+' day'+(t.days>1?'s':''))+(t.done?'':' so far')};
 const complete=e=>isPAR(e)?tickN(e)===6:!!(e.ticks&&e.ticks.done);
@@ -312,7 +319,7 @@ function drawTable(){
   const col=f=>tg.map(g=>`<div class="gp">${esc(f(g))}</div>`).join('');
   const jd=`<td>${esc(e.refNo||'')}</td><td>${fmtDate(e.dateReceived)}</td><td>${esc(e.ourRef)}</td>`;
   const common=`<td>${esc(e.bank)}</td><td><b>${esc(e.project)}</b>${db?`<div class="rn">${esc(db)}</div>`:''}</td><td>${esc(e.developer||'')}</td><td>${esc(locOf(e))}</td>`;
-  if(S.ui.page==='PAR'){const tn=turnover(e);html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}${TICKS.map((k,i)=>{const dt=e.stepDates&&e.stepDates[k],on=e.ticks&&e.ticks[k];return`<td class="c"><button type="button" class="st${on?' on':''}" data-st="${k}" data-id="${e.id}" aria-label="${STEPN[i]}"${dt?` data-tip="${fmtLong(dt)}"`:''}>${on?TICKSVG:''}</button></td>`}).join('')}<td class="tn${tn&&!tn.done?' open':''}">${turnTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`;continue}
+  if(S.ui.page==='PAR'){const tn=turnover(e);html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}${TICKS.map((k,i)=>{const dt=e.stepDates&&e.stepDates[k],on=e.ticks&&e.ticks[k];return`<td class="c"><button type="button" class="st${on?' on':''}" data-st="${k}" data-id="${e.id}" aria-label="${STEPN[i]}"${dt?` data-tip="${fmtLong(dt)}"`:''}>${on?TICKSVG:''}</button></td>`}).join('')}<td class="tn${tn&&!tn.done?' open':''}"${tn?` data-tip="${esc(turnTxt(e))}"`:''}>${tn?tn.pct+'%':''}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`;continue}
   html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}<td>${esc(e.category||'')}</td><td>${col(g=>g.t)}</td><td>${col(g=>g.sf.length?rng(g.sf):'')}</td><td>${col(g=>g.psf.length?rng(g.psf):'')}</td><td>${(e.specialHighlights||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</td><td class="${complete(e)?'ok6':''}">${statusTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`}
  $('#tbody').innerHTML=html;
  const total=list.filter(e=>!S.ui.collapsed[e.dateReceived.slice(0,7)]).length;
@@ -568,6 +575,7 @@ function openSettings(){const s=S.set;
  <h3>Storage protection</h3><div>${persisted===true?'<span style="color:var(--gr)">Granted</span>':persisted===false?'<span style="color:var(--am)">Not granted. Browser may clear data under storage pressure. Export backups.</span>':'Unknown'}</div>
  <h3>Backup</h3><div class="mu" style="margin-bottom:6px">Last backup: ${s.lastBackup?new Date(s.lastBackup).toLocaleString('en-GB'):'never'}</div>
  <div class="r"><button id="exJ">Export JSON</button><button id="exC">Export CSV</button><label style="margin:0"><input type="file" id="imp" accept=".json,.csv" style="display:none"><span class="btn" style="border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;background:#fff;color:var(--tx);font-size:14px">Import JSON/CSV</span></label></div>
+ <h3>Public holidays (not counted in TAT)</h3><textarea id="hol" rows="8" style="width:100%;font-family:inherit">${esc((s.holidays||DEFHOL).slice().sort().join('\n'))}</textarea>
  <h3>Amber tag after (months)</h3><input type="number" min="1" id="age" value="${s.ageMonths}" style="width:100px">
  <h3>Google Sheet sync</h3>
  ${s.sheetId?`<div class="r"><a href="https://docs.google.com/spreadsheets/d/${esc(s.sheetId)}" target="_blank" rel="noopener">Open the Google Sheet</a></div><div class="r"><button id="syncNow">Sync now</button><button id="rest">Restore from Sheet</button><button id="disc">Disconnect</button></div>`:`<label>OAuth Client ID</label><input id="cid" value="${esc(s.clientId)}"><div class="r" style="margin-top:8px"><button class="pri" id="conn">Connect Google Sheet</button></div><div class="r"><input id="rlink" placeholder="Sheet link" style="flex:1"><button id="rest">Restore from Sheet</button></div>`}`;
@@ -576,6 +584,7 @@ function openSettings(){const s=S.set;
  $('#stClose').onclick=()=>$('#settings').classList.remove('open');
  $('#exJ').onclick=exportJSON;$('#exC').onclick=exportCSV;
  $('#imp').onchange=e=>{if(e.target.files[0]){importFile(e.target.files[0]);e.target.value=''}};
+ $('#hol').onchange=async e=>{S.set.holidays=e.target.value.split('\n').map(x=>x.trim()).filter(x=>/^\d{4}-\d\d-\d\d/.test(x));await saveSet();drawTable();toast('Holidays saved')};
  $('#age').onchange=async e=>{S.set.ageMonths=Math.max(1,+e.target.value||6);await saveSet();drawTable()};
  if($('#conn'))$('#conn').onclick=connect;if($('#rest'))$('#rest').onclick=restoreFromSheet;if($('#syncNow'))$('#syncNow').onclick=()=>runSync(true);
  if($('#disc'))$('#disc').onclick=async()=>{S.set.sheetId='';S.set.sheetIds={};SYNC.tok=null;SYNC.err=null;await saveSet();renderSync();openSettings()}}
@@ -721,7 +730,7 @@ $('#fClear').onclick=()=>{['#fBank','#fCat','#fDist','#fPT','#fYear'].forEach(i=
 $('#tbody').addEventListener('click',e=>{const m=e.target.closest('tr.mh');if(m){S.ui.collapsed[m.dataset.m]=!S.ui.collapsed[m.dataset.m];drawTable();return}
  const sb=e.target.closest('button.st');if(sb){openStep(sb);return}
  const r=e.target.closest('tr.row');if(r)openForm(S.entries.find(x=>x.id===r.dataset.id))});
-document.addEventListener('mouseover',ev=>{const b=ev.target.closest&&ev.target.closest('button.st[data-tip]'),t=$('#tt');if(!b){t.style.display='none';return}const r=b.getBoundingClientRect();t.textContent=b.dataset.tip;t.style.display='block';const w=t.offsetWidth;t.style.left=Math.max(4,r.left+r.width/2-w/2)+'px';t.style.top=(r.bottom+6)+'px'});
+document.addEventListener('mouseover',ev=>{const b=ev.target.closest&&ev.target.closest('[data-tip]'),t=$('#tt');if(!b){t.style.display='none';return}const r=b.getBoundingClientRect();t.textContent=b.dataset.tip;t.style.display='block';const w=t.offsetWidth;t.style.left=Math.max(4,r.left+r.width/2-w/2)+'px';t.style.top=(r.bottom+6)+'px'});
 document.addEventListener('scroll',()=>{$('#tt').style.display='none'},true);
 let SP=null;
 function closeStep(){const b=$('#sp');SP=null;if(b.style.display!=='block')return;b.classList.add('out');setTimeout(()=>{if(b.classList.contains('out')){b.style.display='none';b.classList.remove('out')}},130)}
