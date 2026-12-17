@@ -209,9 +209,17 @@ button.hl.rp:hover{border-color:var(--rn);background:var(--rep2)}button.hl.rp.on
 @keyframes arIn{from{opacity:0;transform:rotate(45deg) scale(.4)}to{opacity:1;transform:rotate(45deg) scale(1)}}
 label.ck{display:flex;align-items:center;gap:8px;margin:0;color:var(--tx);font-size:13px;cursor:pointer;position:relative}
 label.ck input.rtc{position:absolute;left:0;top:50%;transform:translateY(-50%);width:22px!important;height:22px!important;opacity:0;margin:0;cursor:pointer;z-index:1}
-.rtk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--tick);background:var(--card);display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .2s,border-color .2s,transform .15s}
-.rtk svg{width:12px;height:12px}.rtk svg path{stroke:var(--onink)!important;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .3s ease .04s}
-.rtc:checked+.rtk{background:var(--ink);border-color:var(--ink)}.rtc:checked+.rtk svg path{stroke-dashoffset:0}
+.rtk{position:relative;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--tick);background:var(--card);display:inline-flex;align-items:center;justify-content:center;flex:none;transition:border-color .2s,transform .15s}
+.rtk svg{width:13px;height:13px;overflow:visible}.rtk svg path{stroke:var(--ink)!important;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .18s ease}
+.rtc:checked+.rtk{border-color:var(--ink);background:var(--card)}.rtc:checked+.rtk svg path{stroke-dashoffset:0}
+.rtk::before{content:"";position:absolute;inset:-1.5px;border-radius:50%;opacity:0;pointer-events:none;background:conic-gradient(var(--ink) 0 50%,var(--tick) 50% 100%);-webkit-mask:radial-gradient(circle,transparent 8.5px,#000 9px);mask:radial-gradient(circle,transparent 8.5px,#000 9px)}
+.rtk.anim::before{animation:rtSpin .46s cubic-bezier(.45,.05,.3,1) both}
+.rtk.anim svg{animation:rtPop .5s cubic-bezier(.2,.9,.25,1.25) .4s both}
+.rtk.anim svg path{animation:rtDraw .32s cubic-bezier(.3,.7,.2,1) .4s both;transition:none}
+@keyframes rtSpin{0%{opacity:1;transform:rotate(-200deg) scale(.55)}70%{opacity:1;transform:rotate(0) scale(1)}100%{opacity:0;transform:rotate(40deg) scale(1)}}
+@keyframes rtPop{0%{transform:scale(.2)}100%{transform:scale(1)}}
+@keyframes rtDraw{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}
+:root[data-motion=reduce] .rtk.anim::before,:root[data-motion=reduce] .rtk.anim svg,:root[data-motion=reduce] .rtk.anim svg path{animation:none}
 label.ck:hover .rtk{border-color:var(--ink)}label.ck:active .rtk{transform:scale(.92)}
 .rtc:focus-visible+.rtk{outline:2px solid var(--focus);outline-offset:2px}.rtc:disabled+.rtk{opacity:.55}
 </style>
@@ -696,6 +704,7 @@ $('#formWrap').addEventListener('change',e=>{const t=e.target;if(!F.locked||!t.i
  if(t.id.startsWith('c_')&&TICKS.includes(t.id.slice(2))&&t.checked){const k=t.id.slice(2),d=$('#d_'+k);if(!d.value){d.value=todayISO();syncStep(k)}}
  if(t.id==='t_done'||((t.id.startsWith('c_')||t.id.startsWith('d_'))&&TICKS.includes(t.id.slice(2))))setTimeout(quickSave,0)});
 $('#formWrap').addEventListener('submit',e=>{e.preventDefault();if(F.locked)return;submitForm(false)});
+document.addEventListener('change',e=>{const c=e.target;if(!c.classList||!c.classList.contains('rtc')||!c.checked||MOT())return;const k=c.nextElementSibling;if(!k)return;k.classList.remove('anim');void k.offsetWidth;k.classList.add('anim');setTimeout(()=>k.classList.remove('anim'),950)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))hideOv('modal');else if($('#settings').classList.contains('open'))hideOv('settings');else if($('#drawer').classList.contains('open'))dismiss()}});
 function checkNeg(d,lines){const bad=[];(d.comps||[]).forEach(c=>['price','size','psf'].forEach(k=>{if(c[k]!=null&&c[k]<0)bad.push(k)}));lines.forEach(l=>['units','land','landTo','sf','sfTo','sp','spTo','bc','psf','psfTo','iv'].forEach(k=>{if(l[k]!=null&&l[k]<0)bad.push(k)}));return bad}
 async function submitForm(again){
