@@ -34,7 +34,7 @@ header h1{font-size:16px;margin:0 8px 0 0}
 @keyframes sp{to{transform:rotate(360deg)}}
 #pop{display:none;position:absolute;right:16px;top:52px;width:340px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;padding:10px;z-index:40;font-size:12px}
 #pop div.l{padding:2px 0;border-bottom:1px solid var(--sub)}
-.toolbar{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap;align-items:center}
+.toolbar{display:flex;gap:8px;padding:10px 16px;flex-wrap:nowrap;align-items:center}.toolbar.wrapok{flex-wrap:wrap}#fWrap{min-width:0;flex:0 1 auto}#count{white-space:nowrap}.toolbar .tabs,#fBtn{flex-shrink:0}.tabs button{white-space:nowrap}
 .toolbar input[type=search]{width:260px}.toolbar select{width:auto;max-width:150px}
 main{padding:0 16px 80px}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px}
@@ -117,11 +117,12 @@ button.st.off{animation:fillOff .22s ease}
 .sr.jb{cursor:pointer}.sr.jb:hover{background:var(--hov)}.jh{font-weight:600;margin:0 0 6px;font-size:13px}
 #fBtn{position:relative}
 #fBadge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--rd);color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;line-height:1}
-#fWrap{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;height:36px;max-width:0;opacity:0;overflow:hidden;visibility:hidden;padding:2px 0;transition:max-width .4s ease,opacity .25s ease,visibility 0s .4s}
+#fWrap{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;height:36px;max-width:0;opacity:0;overflow:hidden;visibility:hidden;padding:0;transition:max-width .4s ease,opacity .25s ease,visibility 0s .4s}
 #fWrap>*{transform:translateX(-28px);opacity:0;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .22s ease}
 #fWrap.open>*{transform:none;opacity:1}
 #fWrap.open>*:nth-child(2){transition-delay:.04s}#fWrap.open>*:nth-child(3){transition-delay:.08s}#fWrap.open>*:nth-child(4){transition-delay:.12s}#fWrap.open>*:nth-child(5){transition-delay:.16s}#fWrap.open>*:nth-child(6){transition-delay:.2s}#fWrap.open>*:nth-child(7){transition-delay:.24s}#fWrap.open>*:nth-child(8){transition-delay:.28s}
-#fWrap.open{flex-wrap:wrap;height:auto;max-width:1500px;opacity:1;visibility:visible;transition:max-width .4s ease,opacity .25s ease,visibility 0s}
+#fWrap.open.wrap{flex-wrap:wrap;height:auto}
+#fWrap.open{max-width:1500px;opacity:1;visibility:visible;transition:max-width .4s ease,opacity .25s ease,visibility 0s}
 .sw{display:flex;align-items:center;gap:10px;margin:0;color:var(--tx);font-size:14px;cursor:pointer}
 .sw input{appearance:none;-webkit-appearance:none;width:38px;height:22px;padding:0;border:0;border-radius:11px;background:var(--tick);position:relative;cursor:pointer;transition:background .2s}
 .sw input::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -725,7 +726,7 @@ setInterval(()=>{if(connected()&&(pendingN()||SYNC.err))runSync(false)},5*60*100
 
 /* ---------- wiring ---------- */
 $('#newBtn').onclick=()=>openForm(null);
-$('#fBtn').onclick=()=>$('#fWrap').classList.toggle('open');
+let fTimer;$('#fBtn').onclick=()=>{const w=$('#fWrap');clearTimeout(fTimer);const tb=w.parentElement;if(w.classList.contains('open')){w.classList.remove('wrap','open');tb.classList.remove('wrapok')}else{w.classList.add('open');fTimer=setTimeout(()=>{if(w.classList.contains('open')){w.classList.add('wrap');tb.classList.add('wrapok')}},550)}};
 $('#fClear').onclick=()=>{['#fBank','#fCat','#fDist','#fPT','#fYear'].forEach(i=>$(i).value='');$('#fInc').checked=false;$('#fRep').checked=false;S.ui.limit=300;drawTable()};$('#tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S.ui.page=b.dataset.p;S.ui.sort='dateReceived';S.ui.dir=-1;S.ui.limit=300;drawTable()};$('#setBtn').onclick=openSettings;
 $('#tbody').addEventListener('click',e=>{const m=e.target.closest('tr.mh');if(m){S.ui.collapsed[m.dataset.m]=!S.ui.collapsed[m.dataset.m];drawTable();return}
  const sb=e.target.closest('button.st');if(sb){openStep(sb);return}
