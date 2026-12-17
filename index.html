@@ -6,7 +6,7 @@
 <title>solididud</title>
 <script>try{var t=localStorage.getItem('sd_theme');if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)t='dark';document.documentElement.dataset.theme=t||'light'}catch(e){}try{var m=localStorage.getItem('sd_motion');if(!m)m=(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?'reduce':'full';document.documentElement.dataset.motion=m}catch(e){}</script>
 <style>
-:root{--bg:#f7f8fa;--card:#fff;--line:#e5e7eb;--tx:#111827;--mu:#6b7280;--ac:#111827;--gr:#16a34a;--am:#d97706;--rd:#dc2626;--sub:var(--sub);--th:#fafafa;--hov:var(--hov);--rowline:var(--rowline);--ink:#111;--onink:#fff;--inkh:#000;--tick:var(--tick);--focus:#d1d5db;--rep:var(--rep);--rep2:var(--rep2);--rn:var(--rn);--warnbg:var(--warnbg);--warnbd:var(--warnbd);--warntx:var(--warntx);--rpbg:var(--rpbg);--rpbd:var(--rpbd);--link:#1d4ed8}
+:root{--bg:#f7f8fa;--card:#fff;--line:#e5e7eb;--tx:#111827;--mu:#6b7280;--ac:#111827;--gr:#16a34a;--am:#d97706;--rd:#dc2626;--sub:#f3f4f6;--th:#fafafa;--hov:#f8fafc;--rowline:#f1f2f4;--ink:#111;--onink:#fff;--inkh:#000;--tick:#c4c8cf;--focus:#d1d5db;--rep:#fff4e6;--rep2:#ffecd2;--rn:#b45309;--warnbg:#fffbeb;--warnbd:#fde68a;--warntx:#92400e;--rpbg:#fff7ed;--rpbd:#fed7aa;--link:#1d4ed8}
 :root[data-theme=dark]{color-scheme:dark;--bg:#171512;--card:#211f1c;--line:#3a3731;--tx:#ece8e1;--mu:#a8a298;--ac:#ece8e1;--gr:#62c07b;--am:#e0a63e;--rd:#ee6b60;--sub:#2c2a26;--th:#27251f;--hov:#2a2824;--rowline:#2d2b27;--ink:#ece8e1;--onink:#171512;--inkh:#fff;--tick:#5b574f;--focus:#6d685e;--rep:#2f2615;--rep2:#3b2f1a;--rn:#e8bc5a;--warnbg:#302814;--warnbd:#604b1d;--warntx:#e8bc5a;--rpbg:#2e2316;--rpbd:#604622;--link:#8ab4f8}
 a{color:var(--link)}
 *{box-sizing:border-box}
@@ -179,6 +179,10 @@ button.hl.pl{width:auto;min-width:26px;padding:0 7px;font-size:11px;color:var(--
 :root[data-theme=dark] header{background:var(--card)}
 :root[data-theme=dark] th{background:var(--th)}
 :root[data-theme=dark] .st,:root[data-theme=dark] .mod{box-shadow:0 24px 70px rgba(0,0,0,.6)}
+
+#newBtn{position:relative}
+#newBtn.min::after{content:'';position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:var(--am);border:2px solid var(--card)}
+.ring{position:fixed;z-index:56;pointer-events:none;border-radius:18px;border:2px solid var(--tx);opacity:0}
 </style>
 </head>
 <body>
@@ -532,7 +536,7 @@ function warnings(){const w=[],{d,lines}=collect();
 function draftSave(){if(!$('#drawer').classList.contains('open'))return;const{d,lines}=collect();metaSet('draft',{id:F.id,isNew:F.isNew,created:F.created,d,lines}).catch(()=>{})}
 const MOT=()=>document.documentElement.dataset.motion==='reduce';
 const OVP={drawer:'.dr',settings:'.st',modal:'.mod'},OVO={};
-let ORG=null;const setOrg=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el),row=el.tagName==='TR';ORG={top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height,html:el.id==='newBtn'?el.innerHTML:'',bg:row?getComputedStyle(document.documentElement).getPropertyValue('--card')||'#fff':c.backgroundColor,rad:row?'8px':Math.min(r.width,r.height)/2+'px'}},takeOrg=()=>{const r=ORG;ORG=null;return r};
+let ORG=null;const mkOrg=el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el),row=el.tagName==='TR';return{top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height,html:el.id==='newBtn'?el.innerHTML:'',bg:row?getComputedStyle(document.documentElement).getPropertyValue('--card')||'#fff':c.backgroundColor,rad:row?'8px':Math.min(r.width,r.height)/2+'px'}},setOrg=el=>{ORG=mkOrg(el)},takeOrg=()=>{const r=ORG;ORG=null;return r};
 const insetOf=(pn,r)=>{const p=pn.getBoundingClientRect();return `inset(${r.top-p.top}px ${p.right-r.right}px ${p.bottom-r.bottom}px ${r.left-p.left}px round ${Math.min(r.height,r.width)/2}px)`};
 const DKIDS=pn=>[...pn.querySelectorAll('#form > *, .seenp')];
 function killGhost(o,pn){if(o&&o.ghost){o.ghost.remove();o.ghost=null}if(o&&o.timers)o.timers.forEach(clearTimeout);if(pn){pn.style.opacity='';DKIDS(pn).forEach(k=>{k.style.opacity='';k.getAnimations().forEach(a=>a.cancel())})}}
@@ -548,6 +552,12 @@ function drawerOpen(ov,pn,rect,o){
  o.anims.push(A);
  A.onfinish=()=>{if(OVO.drawer!==o||o.closing)return;pn.style.opacity='';g.remove();o.ghost=null;
   kids.forEach((k,i)=>{const d=Math.min(i,8)*30,a=k.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:260,delay:d,easing:ease,fill:'backwards'});a.onfinish=()=>{k.style.opacity=''}})}}
+function drawerPop(pn,o,b,fin){killGhost(o,null);
+ const r=pn.getBoundingClientRect(),ring=document.createElement('div');ring.className='ring';Object.assign(ring.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(ring);o.ghost=ring;
+ b.effect.updateTiming({duration:320});
+ const a=pn.animate([{transform:'scale(1)',opacity:1,offset:0},{transform:'scale(1.04)',opacity:1,offset:.4,easing:'ease-in'},{transform:'scale(1.1)',opacity:0,offset:1}],{duration:320,fill:'forwards'});
+ ring.animate([{transform:'scale(1)',opacity:0,offset:0},{transform:'scale(1.01)',opacity:.7,offset:.4},{transform:'scale(1.2)',opacity:0,offset:1}],{duration:320,fill:'forwards'});
+ o.anims=[b,a];a.onfinish=()=>{ring.remove();o.ghost=null;fin()}}
 function drawerClose(ov,pn,rect,o,fin){
  const kids=DKIDS(pn);kids.forEach(k=>{k.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'})});
  const t=setTimeout(()=>{
@@ -564,13 +574,13 @@ function showOv(id,rect){const ov=$('#'+id),pn=ov.querySelector(OVP[id]);if(OVO[
  o.anims.push(ov.animate([{backgroundColor:'rgba(0,0,0,0)'},{backgroundColor:'rgba(0,0,0,.4)'}],{duration:300,easing:'ease-out'}));
  if(rect&&rect.width)o.anims.push(pn.animate([{clipPath:insetOf(pn,rect),opacity:.55},{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:420,easing:ease}));
  else o.anims.push(pn.animate([{opacity:0,transform:'translateY(14px) scale(.98)'},{opacity:1,transform:'none'}],{duration:260,easing:ease}))}
-function hideOv(id,done){const ov=$('#'+id);if(!ov.classList.contains('open'))return;const o=OVO[id]||(OVO[id]={rect:null,anims:[]});if(o.closing)return;const pn=ov.querySelector(OVP[id]);
+function hideOv(id,done,mode,mrect){const ov=$('#'+id);if(!ov.classList.contains('open'))return;const o=OVO[id]||(OVO[id]={rect:null,anims:[]});if(o.closing)return;const pn=ov.querySelector(OVP[id]);
  const fin=()=>{ov.classList.remove('open');(o.anims||[]).forEach(a=>a.cancel());killGhost(o,id==='drawer'?pn:null);OVO[id]=null;done&&done()};
  if(MOT()){fin();return}
  o.closing=true;(o.anims||[]).forEach(a=>a.cancel());if(id==='drawer')killGhost(o,null);
  const b=ov.animate([{backgroundColor:'rgba(0,0,0,.4)'},{backgroundColor:'rgba(0,0,0,0)'}],{duration:id==='drawer'?420:260,fill:'forwards'});
- const rect=o.rect;let a;
- if(id==='drawer'&&rect&&rect.width){o.anims=[b];drawerClose(ov,pn,rect,o,fin);return}
+ const rect=mrect||o.rect;let a;
+ if(id==='drawer'){o.anims=[b];if(mode==='min'&&rect&&rect.width)drawerClose(ov,pn,rect,o,fin);else drawerPop(pn,o,b,fin);return}
  if(rect&&rect.width)a=pn.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{clipPath:insetOf(pn,rect),opacity:.5}],{duration:320,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
  else a=pn.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px) scale(.98)'}],{duration:200,fill:'forwards'});
  o.anims=[a,b];a.onfinish=fin}
@@ -587,18 +597,27 @@ function openForm(e,prefill,draft){
  setForm({...base,...(prefill||{})},e?linesOf(e):(prefill&&prefill._lines)||[]);
  if(draft){setForm(draft.d,draft.lines)}
  if(!$('#qls').children.length&&F.isNew)$('#qls').appendChild(qlRow());anyLanded();
- F.refNo=e?e.refNo:'';applyLock(!!e&&!draft&&!prefill);showOv('drawer',takeOrg());refreshSeen();warnings();
+ F.refNo=e?e.refNo:'';applyLock(!!e&&!draft&&!prefill);F.snap=draft?'':snapNow();showOv('drawer',takeOrg());refreshSeen();warnings();
  setTimeout(()=>{if(!F.locked)$('#f_project').focus({preventScroll:true})},MOT()?30:600)}
-function instOv(id){const ov=$('#'+id);if(!ov.classList.contains('open'))return;const o=OVO[id];if(o){(o.anims||[]).forEach(a=>a.cancel());killGhost(o,id==='drawer'?ov.querySelector(OVP[id]):null)}ov.classList.remove('open');OVO[id]=null;if(id==='drawer')metaDel('draft').catch(()=>{})}
+function instOv(id){const ov=$('#'+id);if(!ov.classList.contains('open'))return;const o=OVO[id];if(o){(o.anims||[]).forEach(a=>a.cancel());killGhost(o,id==='drawer'?ov.querySelector(OVP[id]):null)}ov.classList.remove('open');OVO[id]=null;if(id==='drawer'&&!MIN)metaDel('draft').catch(()=>{})}
 function syncHome(){const r=$('#hph').getBoundingClientRect(),h=$('#home');h.style.left=r.left+'px';h.style.top=r.top+'px';h.style.height=r.height+'px'}
-function resetView(){['drawer','settings','modal'].forEach(instOv);closeSeen();closeHc(true);['#pop','#sp','#tt'].forEach(i=>$(i).style.display='none');window.scrollTo(0,0);syncHome()}
+function resetView(){if(isDirty())stashMin();['drawer','settings','modal'].forEach(instOv);updDot();closeSeen();closeHc(true);['#pop','#sp','#tt'].forEach(i=>$(i).style.display='none');window.scrollTo(0,0);syncHome()}
 function goHome(){if(MOT()){resetView();return}
  const b=$('#home').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+4,dark=document.documentElement.dataset.theme==='dark',op=dark?.5:.95;
  const f=document.createElement('div');f.id='flash';document.body.appendChild(f);
  const a=f.animate([{clipPath:`circle(0px at ${x}px ${y}px)`,opacity:op,offset:0,easing:'cubic-bezier(.15,.7,.3,1)'},{clipPath:`circle(${R}px at ${x}px ${y}px)`,opacity:op,offset:.38},{clipPath:`circle(${R}px at ${x}px ${y}px)`,opacity:0,offset:1}],{duration:720});
  setTimeout(resetView,270);a.onfinish=()=>f.remove()}
 $('#home').onclick=goHome;['scroll','resize'].forEach(ev=>addEventListener(ev,syncHome,{passive:true}));setInterval(syncHome,400);setTimeout(syncHome,0);
-$('#drawer').addEventListener('click',e=>{if(e.target===e.currentTarget&&F.locked)closeForm()});
+let dnT=null;$('#drawer').addEventListener('mousedown',e=>{dnT=e.target});$('#drawer').addEventListener('click',e=>{if(e.target===e.currentTarget&&dnT===e.currentTarget)dismiss()});
+let MIN=null;
+const snapNow=()=>JSON.stringify(collect());
+function isDirty(){return !F.locked&&$('#drawer').classList.contains('open')&&F.snap!==snapNow()}
+function updDot(){const b=$('#newBtn');b.classList.toggle('min',!!MIN);b.title=MIN?'Resume entry':'New entry'}
+function stashMin(){const{d,lines}=collect();MIN={id:F.id,isNew:F.isNew,created:F.created,d,lines};metaSet('draft',{...MIN}).catch(()=>{})}
+function resumeMin(){const m=MIN;MIN=null;updDot();const e=m.isNew?null:S.entries.find(x=>x.id===m.id&&!x.deleted);setOrg($('#newBtn'));openForm(e||null,null,{d:m.d,lines:m.lines});F.id=m.id;F.isNew=!e;F.created=m.created;F.snap=''}
+function dismiss(){if(!$('#drawer').classList.contains('open'))return;
+ if(isDirty()){stashMin();const nb=mkOrg($('#newBtn'));hideOv('drawer',()=>{updDot();const b=$('#newBtn');if(!MOT())b.animate([{transform:'scale(.7)'},{transform:'scale(1.15)',offset:.6},{transform:'scale(1)'}],{duration:320})},'min',nb)}
+ else closeForm()}
 function closeForm(){hideOv('drawer');metaDel('draft').catch(()=>{})}
 $('#formWrap').addEventListener('input',e=>{const t=e.target;if(t.closest('.ql'))calcLine(t.closest('.ql'));if(t.closest('.crow'))calcComp(t.closest('.crow'));if(t.id==='f_jobType')showTicks();
  if(t.id==='f_dateReceived'){const r=$('#d_received');if(r)r.value=t.value}
@@ -623,7 +642,7 @@ $('#formWrap').addEventListener('click',ev=>{const t=ev.target;
  else if(t.id==='delBtn')deleteEntry(F.id);
  else if(t.id==='dupGo'){F.dupOk=true;submitForm(F.again)}});
 $('#formWrap').addEventListener('submit',e=>{e.preventDefault();if(F.locked)return;submitForm(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))hideOv('modal');else if($('#settings').classList.contains('open'))hideOv('settings');else if($('#drawer').classList.contains('open'))closeForm()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))hideOv('modal');else if($('#settings').classList.contains('open'))hideOv('settings');else if($('#drawer').classList.contains('open'))dismiss()}});
 function checkNeg(d,lines){const bad=[];(d.comps||[]).forEach(c=>['price','size','psf'].forEach(k=>{if(c[k]!=null&&c[k]<0)bad.push(k)}));lines.forEach(l=>['units','land','landTo','sf','sfTo','sp','spTo','bc','psf','psfTo','iv'].forEach(k=>{if(l[k]!=null&&l[k]<0)bad.push(k)}));return bad}
 async function submitForm(again){
  const{d,lines}=collect();d.project=d.project.trim();
@@ -637,7 +656,7 @@ async function submitForm(again){
  e.refNo=(old&&old.jobType===e.jobType&&NOP.test(old.refNo||''))?old.refNo:nextNo(e.jobType);
  await commit(e,lines);
  S.set.lastJobType=e.jobType;S.set.lastBank=e.bank;await saveSet();
- await metaDel('draft');hideOv('drawer');drawTable();toast('Saved');
+ await metaDel('draft');MIN=null;updDot();hideOv('drawer');drawTable();toast('Saved');
  if(again)openForm(null);
  scheduleSync(2000)}
 async function commit(e,lines){await writeEntry(e,lines);const i=S.entries.findIndex(x=>x.id===e.id);if(i<0)S.entries.push(e);else S.entries[i]=e;
@@ -848,7 +867,7 @@ window.addEventListener('offline',()=>renderSync());
 setInterval(()=>{if(connected()&&(pendingN()||SYNC.err))runSync(false)},5*60*1000);
 
 /* ---------- wiring ---------- */
-$('#newBtn').onclick=()=>{setOrg($('#newBtn'));openForm(null)};
+$('#newBtn').onclick=()=>{if(MIN){resumeMin();return}setOrg($('#newBtn'));openForm(null)};
 let fTimer;$('#fBtn').onclick=()=>{const w=$('#fWrap');clearTimeout(fTimer);const tb=w.parentElement;if(w.classList.contains('open')){w.classList.remove('wrap','open');tb.classList.remove('wrapok')}else{w.classList.add('open');fTimer=setTimeout(()=>{if(w.classList.contains('open')){w.classList.add('wrap');tb.classList.add('wrapok')}},550)}};
 $('#fClear').onclick=()=>{['#fBank','#fCat','#fDist','#fPT','#fYear'].forEach(i=>$(i).value='');$('#fInc').checked=false;$('#fRep').checked=false;S.ui.limit=300;drawTable()};$('#tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S.ui.page=b.dataset.p;S.ui.sort='dateReceived';S.ui.dir=-1;S.ui.limit=300;drawTable()};$('#setBtn').onclick=()=>{setOrg($('#setBtn'));openSettings()};
 $('#tbody').addEventListener('click',e=>{const m=e.target.closest('tr.mh');if(m){S.ui.collapsed[m.dataset.m]=!S.ui.collapsed[m.dataset.m];drawTable();return}
