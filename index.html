@@ -46,7 +46,15 @@ tr.rep{background:#fff4e6}tr.rep:hover{background:#ffecd2}.rn{font-size:11px;col
 button.st{width:56px;height:26px;padding:0 6px;font-size:12px;border-radius:4px;background:#fff;color:var(--mu);border:1px solid var(--line)}button.st.on{background:#111;border-color:#111;color:#fff}
 #sp{display:none;position:fixed;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;padding:10px;z-index:60;font-size:12px;width:190px}#sp b{display:block;margin-bottom:6px}#sp input{width:100%;margin-bottom:8px}#sp .r{display:flex;gap:6px}
 .sd{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}.sd label{margin:0}
-.tn{white-space:nowrap}.tn.open{color:var(--mu)}
+.tn{white-space:nowrap}
+#formWrap{position:relative}
+#stepsBox{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:8px 0 12px;max-width:900px}
+.stp{display:flex;align-items:center;gap:10px;min-height:36px}
+.stp .ck{display:flex;align-items:center;gap:8px;margin:0;color:var(--tx);font-size:13px;min-width:150px;cursor:pointer}
+.stp .ck input{width:18px;height:18px;accent-color:#111;margin:0}
+.stp .dd{width:150px;max-width:0;opacity:0;padding:6px 0;border-width:0;overflow:hidden;transition:max-width .25s ease,opacity .2s ease,padding .25s ease}
+.stp.on .dd{max-width:150px;opacity:1;padding:6px 8px;border-width:1px}
+@media(min-width:1700px){#stepsBox{position:absolute;top:62px;left:960px;width:440px;display:block;margin:0}.stp{margin-bottom:6px}.stp .ck{min-width:190px}}.tn.open{color:var(--mu)}
 #drawer,#settings,#modal{position:fixed;inset:0;background:#0006;z-index:50;display:none;justify-content:flex-end}
 #drawer.open,#settings.open,#modal.open{display:flex}
 .dr{background:var(--bg);width:100%;height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0}.dr .g{max-width:900px}
@@ -112,7 +120,7 @@ const SCHEMA=1;
 const SEED_BANKS=['RHB','CIMB','UOB','AMB','Affin','Private'];
 const SEED_DIST=['Klang','Sepang','Petaling','Hulu Langat','Kuala Langat','Shah Alam','Kuala Lumpur'];
 const SEED_PT=['Serv Apt','Condo','Apt','2sth','3sth','2sso','1sth','2sdh','3ssemidh','office suite','9s flatted factory'];
-const TICKS=['analysis','quote','comparables','draftReply','emailedDraft','emailedClient'];
+const TICKS=['site','drafting','checking','checked','signed','emailed'];
 const ALLT=[...TICKS,'done'];
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const $=s=>document.querySelector(s);
@@ -163,9 +171,9 @@ const saveSet=()=>metaSet('settings',S.set);
 function diffPct(e){const sp=num(e.sellingPrice),iv=num(e.indicativeValue);return sp&&iv!=null&&sp>0?(sp-iv)/sp*100:null}
 function tickN(e){return TICKS.filter(k=>e.ticks&&e.ticks[k]).length}
 const isPAR=e=>e.jobType==='PAR';
-const STEPN=['Analysis','Quote','Comparables','Draft reply','Emailed draft','Emailed client'];
+const STEPN=['Site inspection','Drafting report','Under checking','PAR checked','PAR signed','Emailed to banker'],STEPS=['Site','Drafting','Checking','Checked','Signed','Emailed'];
 function stepDates(e){return TICKS.map(k=>e.stepDates&&e.stepDates[k]).filter(Boolean).sort()}
-function turnover(e){const d=stepDates(e);if(!d.length)return null;const a=new Date(d[0]+'T00:00:00'),done=tickN(e)===6;const b=done?new Date(d[d.length-1]+'T00:00:00'):new Date(todayISO()+'T00:00:00');return{days:Math.max(0,Math.round((b-a)/864e5)),done}}
+function turnover(e){if(!e.dateReceived)return null;const d=stepDates(e),done=tickN(e)===6&&d.length>0;const a=new Date(e.dateReceived+'T00:00:00'),b=done?new Date(d[d.length-1]+'T00:00:00'):new Date(todayISO()+'T00:00:00');return{days:Math.max(0,Math.round((b-a)/864e5)),done}}
 const turnTxt=e=>{const t=turnover(e);if(!t)return'';return(t.days===0?'Same day':t.days+' day'+(t.days>1?'s':''))+(t.done?'':' so far')};
 const complete=e=>isPAR(e)?tickN(e)===6:!!(e.ticks&&e.ticks.done);
 const statusTxt=e=>isPAR(e)?tickN(e)+'/6':(e.ticks&&e.ticks.done?'✓':'');
@@ -214,7 +222,7 @@ async function ensureNumbers(){const need=S.entries.filter(e=>!NOP.test(e.refNo|
  for(const e of need){e.refNo=nextNo(e.jobType==='PAR'?'PAR':'EF');e.dirty=true;e.updatedAt=nowISO()}
  await putEntriesOnly(need);rebuild()}
 const COLS_EF=[['refNo','Job'],['dateReceived','Date'],['ourRef','Bank ref'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],['category','Category'],['','Type'],['','BUA (sf)'],['','SP psf'],['','Highlights'],['status','Status']];
-const COLS_PAR=[['refNo','Job'],['dateReceived','Date'],['ourRef','Bank ref'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],...STEPN.map(n=>['',n]),['turn','Turnover']];
+const COLS_PAR=[['refNo','Job'],['dateReceived','Date'],['ourRef','Bank ref'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],...STEPS.map(n=>['',n]),['turn','Turnover']];
 const cols=()=>S.ui.page==='PAR'?COLS_PAR:COLS_EF;
 function drawHead(){$('#thead').innerHTML=cols().map(([k,t])=>`<th data-k="${k}">${t}${S.ui.sort===k?(S.ui.dir>0?' ▲':' ▼'):''}</th>`).join('')}
 function sortVal(e,k){if(k==='turn'){const t=turnover(e);return t?String(t.days).padStart(6,'0'):''}if(k==='status')return isPAR(e)?tickN(e):(e.ticks&&e.ticks.done?6:0);return(e[k]||'').toString().toLowerCase()}
@@ -361,6 +369,7 @@ function formHTML(){return `<form id="form" autocomplete="off">
   <div class="c2"><label>Category</label><select id="f_category"><option value=""></option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
   <div class="c6"><label>Highlights</label><input id="f_specialHighlights" placeholder="comma separated"><div id="chips" style="margin-top:4px"></div></div>
  </div>
+ <div id="stepsBox"><div class="stp on"><label class="ck"><input type="checkbox" checked disabled><span>Received instruction</span></label><input type="date" id="d_received" class="dd"></div>${TICKS.map((k,i)=>`<div class="stp"><label class="ck"><input type="checkbox" id="c_${k}"><span>${STEPN[i]}</span></label><input type="date" id="d_${k}" class="dd"></div>`).join('')}</div>
  <div style="display:flex;justify-content:space-between;align-items:center"><b>Quote lines</b><button type="button" id="addLine">+ Add another line</button></div>
  <div id="qlWrap" style="margin-top:6px"><div id="qhead" class="qg"><div></div><div>Property type</div><div>Position / block</div><div>Units</div><div class="lo">Land (sf)</div><div>BUA (sf)</div><div>Selling price (RM)</div><div class="lo">Build cost psf</div><div>SP psf</div><div>Quoted psf</div><div class="lo">IV (RM)</div><div>Diff %</div><div></div><div></div></div><div id="qls"></div></div><button type="button" id="addLine2" style="margin-bottom:10px">+ Add another line</button>
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><b>Comps</b><button type="button" id="addComp">+ Add comp</button></div>
@@ -370,17 +379,18 @@ function formHTML(){return `<form id="form" autocomplete="off">
   <div class="c6"><label>Remarks</label><input id="f_remarks"></div>
   <div class="c6"><label>Notes</label><textarea id="f_notes" rows="3"></textarea></div>
  </div>
- <div class="sd" id="tkPAR">${TICKS.map((k,i)=>`<div><label>${STEPN[i]}</label><input type="date" id="d_${k}"></div>`).join('')}</div><div class="ticks" id="tkEF"><label><input type="checkbox" id="t_done">done</label></div>
+ <div class="ticks" id="tkEF"><label><input type="checkbox" id="t_done">done</label></div>
  <div id="warns"></div>
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pri" type="submit">Save</button><button type="button" id="saveAdd">Save and add another</button><button type="button" id="cancelBtn">Cancel</button><span class="grow"></span><button type="button" class="danger" id="delBtn">Delete</button></div>
  </form>`}
 const FIELDS=['dateReceived','jobType','ourRef','bank','project','developer','district','locationDetail','category','specialHighlights','mf','remarks','notes'];
 function setForm(d,lines){FIELDS.forEach(k=>{if(d[k]!==undefined&&d[k]!==null)$('#f_'+k).value=d[k]});
- if(d.ticks)ALLT.forEach(k=>{const c=$('#t_'+k);if(c)c.checked=!!d.ticks[k]});TICKS.forEach(k=>$('#d_'+k).value=(d.stepDates&&d.stepDates[k])||'');
+ if(d.ticks)ALLT.forEach(k=>{const c=$('#t_'+k);if(c)c.checked=!!d.ticks[k]});TICKS.forEach(k=>{$('#d_'+k).value=(d.stepDates&&d.stepDates[k])||'';syncStep(k)});$('#d_received').value=$('#f_dateReceived').value;
  if(lines){$('#qls').innerHTML='';lines.forEach(l=>$('#qls').appendChild(qlRow(l)))}
  if(d.comps){$('#comps').innerHTML='';d.comps.forEach(c=>$('#comps').appendChild(compRow(c)))}
  chips();diffShow();anyLanded();showTicks()}
-function showTicks(){const par=$('#f_jobType').value==='PAR';$('#tkPAR').style.display=par?'':'none';$('#tkEF').style.display=par?'none':''}
+function syncStep(k){const v=$('#d_'+k).value,c=$('#c_'+k);if(v)c.checked=true;c.closest('.stp').classList.toggle('on',c.checked)}
+function showTicks(){const par=$('#f_jobType').value==='PAR';$('#stepsBox').style.display=par?'':'none';$('#tkEF').style.display=par?'none':''}
 function collect(){const d={};FIELDS.forEach(k=>d[k]=$('#f_'+k).value);d.ticks={};d.stepDates={};TICKS.forEach(k=>{const v=$('#d_'+k).value;if(v)d.stepDates[k]=v;d.ticks[k]=!!v});d.ticks.done=$('#t_done').checked;d.comps=collectComps();
  const lines=[...$('#qls').children].map((r,i)=>{const o={id:r.dataset.id,entryId:F.id,order:i};r.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;o[f]=['propertyType','lineNote','position'].includes(f)?inp.value.trim():num(inp.value)});;o.landed=r.querySelector('[data-landed]').checked;if(!o.landed){o.land=null;o.landTo=null;o.bc=null;o.iv=null}return o})
   .filter(l=>l.bc!=null||l.propertyType||l.position||l.units!=null||l.land!=null||l.landTo!=null||l.sf!=null||l.sfTo!=null||l.sp!=null||l.spTo!=null||l.iv!=null||l.psf!=null||l.psfTo!=null||l.lineNote);
@@ -408,6 +418,11 @@ function openForm(e,prefill,draft){
  setTimeout(()=>$('#f_project').focus(),30)}
 function closeForm(){$('#drawer').classList.remove('open');metaDel('draft').catch(()=>{})}
 $('#formWrap').addEventListener('input',e=>{const t=e.target;if(t.closest('.ql'))calcLine(t.closest('.ql'));if(t.closest('.crow'))calcComp(t.closest('.crow'));if(t.id==='f_jobType')showTicks();
+ if(t.id==='f_dateReceived'){const r=$('#d_received');if(r)r.value=t.value}
+ if(t.id==='d_received'){const f=$('#f_dateReceived');f.value=t.value;f.dispatchEvent(new Event('input',{bubbles:true}))}
+ if(t.id&&t.id.startsWith('d_')&&TICKS.includes(t.id.slice(2)))syncStep(t.id.slice(2));
+ if(t.id&&t.id.startsWith('c_')&&TICKS.includes(t.id.slice(2))){const k=t.id.slice(2),d=$('#d_'+k);t.closest('.stp').classList.toggle('on',t.checked);if(t.checked)setTimeout(()=>d.focus(),60);else d.value=''}
+
  if(t.id==='f_project'||t.id==='f_district'||t.id==='f_bank'||t.id==='f_jobType'||t.id==='f_dateReceived'){F.dupOk=false;const dw=$('#dupWarn');dw&&dw.remove()}
  if(t.id==='f_project'||t.id==='f_district'||t.id==='f_locationDetail'||t.id==='f_developer')refreshSeen();if(t.id==='f_specialHighlights')chips();warnings();draftSave()});
 $('#formWrap').addEventListener('click',ev=>{const t=ev.target;
