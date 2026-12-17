@@ -43,7 +43,11 @@ tr.rep{background:#fff4e6}tr.rep:hover{background:#ffecd2}.rn{font-size:11px;col
 .age{font-size:11px;border-radius:4px;padding:1px 6px;background:#f3f4f6;color:var(--mu);white-space:nowrap}.age.old{background:#fef3c7;color:#92400e}
 .ok6{color:var(--gr);font-weight:600}
 .tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}.tabs button{border:0;border-radius:0;background:#fff;padding:5px 14px}.tabs button.on{background:#111;color:#fff}
-button.st{width:56px;height:26px;padding:0 6px;font-size:12px;border-radius:4px;background:#fff;color:var(--mu);border:1px solid var(--line)}button.st.on{background:#111;border-color:#111;color:#fff}
+button.st{position:relative;width:22px;height:22px;padding:0;border-radius:50%;background:#fff;color:#fff;border:1.5px solid #c4c8cf;font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center}button.st:hover{border-color:#111}button.st.on{background:#111;border-color:#111;color:#fff}
+button.st[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:130%;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap;z-index:30;pointer-events:none}
+#stepsBox{position:relative}button.qb{position:absolute;right:0;top:-2px;width:22px;height:22px;padding:0;border-radius:50%;font-size:12px;line-height:1;color:var(--mu);background:#fff}
+#hp{display:none;position:absolute;right:0;top:26px;width:380px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;padding:10px;z-index:45;font-size:12px}#hp.open{display:block}
+#hp .hr{display:grid;grid-template-columns:42px 1fr auto;gap:8px;padding:4px 0;border-bottom:1px solid #f3f4f6}#hp .hr:last-child{border:0}#hp .hr b{color:#111}#hp .hr i{color:var(--mu);font-style:normal}
 #sp{display:none;position:fixed;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;padding:10px;z-index:60;font-size:12px;width:190px}#sp b{display:block;margin-bottom:6px}#sp input{width:100%;margin-bottom:8px}#sp .r{display:flex;gap:6px}
 .sd{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}.sd label{margin:0}
 .tn{white-space:nowrap}
@@ -171,9 +175,11 @@ const saveSet=()=>metaSet('settings',S.set);
 function diffPct(e){const sp=num(e.sellingPrice),iv=num(e.indicativeValue);return sp&&iv!=null&&sp>0?(sp-iv)/sp*100:null}
 function tickN(e){return TICKS.filter(k=>e.ticks&&e.ticks[k]).length}
 const isPAR=e=>e.jobType==='PAR';
-const STEPN=['Site inspection','Drafting report','Under checking','PAR checked','PAR signed','Emailed to banker'],STEPS=['Site','Drafting','Checking','Checked','Signed','Emailed'];
+const HELP=[['Z','New Instruction','Received instruction'],['DR','Initiate Document Request / Arrange Inspection','dashboard only'],['I','Inspected / Drafting Report','Site visit, Draft'],['DC','Draft Checking','Checking'],['VRC','VR Checked','Checked'],['P','VR Printed / Pending Signature','dashboard only'],['TS','VR Signed / To Scan','Signed'],['CWP','Completed without Payment','Emailed']];
+const STEPN=['Site inspection','Drafting report','Under checking','PAR checked','PAR signed','Emailed to banker'],STEPS=['Site visit','Draft','Checking','Checked','Signed','Emailed'];
 function stepDates(e){return TICKS.map(k=>e.stepDates&&e.stepDates[k]).filter(Boolean).sort()}
 function turnover(e){if(!e.dateReceived)return null;const d=stepDates(e),done=tickN(e)===6&&d.length>0;const a=new Date(e.dateReceived+'T00:00:00'),b=done?new Date(d[d.length-1]+'T00:00:00'):new Date(todayISO()+'T00:00:00');return{days:Math.max(0,Math.round((b-a)/864e5)),done}}
+const fmtLong=iso=>{const d=iso.split('-');return +d[2]+' '+MONTHS[+d[1]-1].slice(0,3)+' '+d[0]};
 const turnTxt=e=>{const t=turnover(e);if(!t)return'';return(t.days===0?'Same day':t.days+' day'+(t.days>1?'s':''))+(t.done?'':' so far')};
 const complete=e=>isPAR(e)?tickN(e)===6:!!(e.ticks&&e.ticks.done);
 const statusTxt=e=>isPAR(e)?tickN(e)+'/6':(e.ticks&&e.ticks.done?'✓':'');
@@ -222,7 +228,7 @@ async function ensureNumbers(){const need=S.entries.filter(e=>!NOP.test(e.refNo|
  for(const e of need){e.refNo=nextNo(e.jobType==='PAR'?'PAR':'EF');e.dirty=true;e.updatedAt=nowISO()}
  await putEntriesOnly(need);rebuild()}
 const COLS_EF=[['refNo','Job'],['dateReceived','Date'],['ourRef','Bank ref'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],['category','Category'],['','Type'],['','BUA (sf)'],['','SP psf'],['','Highlights'],['status','Status']];
-const COLS_PAR=[['refNo','Job'],['dateReceived','Date'],['ourRef','Bank ref'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],...STEPS.map(n=>['',n]),['turn','Turnover']];
+const COLS_PAR=[['refNo','Job'],['dateReceived','Date'],['ourRef','Bank ref'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],...STEPS.map(n=>['',n]),['turn','TAT']];
 const cols=()=>S.ui.page==='PAR'?COLS_PAR:COLS_EF;
 function drawHead(){$('#thead').innerHTML=cols().map(([k,t])=>`<th data-k="${k}">${t}${S.ui.sort===k?(S.ui.dir>0?' ▲':' ▼'):''}</th>`).join('')}
 function sortVal(e,k){if(k==='turn'){const t=turnover(e);return t?String(t.days).padStart(6,'0'):''}if(k==='status')return isPAR(e)?tickN(e):(e.ticks&&e.ticks.done?6:0);return(e[k]||'').toString().toLowerCase()}
@@ -264,7 +270,7 @@ function drawTable(){
   const col=f=>tg.map(g=>`<div class="gp">${esc(f(g))}</div>`).join('');
   const jd=`<td>${esc(e.refNo||'')}</td><td>${fmtDate(e.dateReceived)}</td><td>${esc(e.ourRef)}</td>`;
   const common=`<td>${esc(e.bank)}</td><td><b>${esc(e.project)}</b>${db?`<div class="rn">${esc(db)}</div>`:''}</td><td>${esc(e.developer||'')}</td><td>${esc(locOf(e))}</td>`;
-  if(S.ui.page==='PAR'){const tn=turnover(e);html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}${TICKS.map((k,i)=>{const dt=e.stepDates&&e.stepDates[k];return`<td><button type="button" class="st${e.ticks&&e.ticks[k]?' on':''}" data-st="${k}" data-id="${e.id}" title="${STEPN[i]}">${dt?fmtDate(dt).slice(0,5):(e.ticks&&e.ticks[k]?'✓':'')}</button></td>`}).join('')}<td class="tn${tn&&!tn.done?' open':''}">${turnTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`;continue}
+  if(S.ui.page==='PAR'){const tn=turnover(e);html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}${TICKS.map((k,i)=>{const dt=e.stepDates&&e.stepDates[k],on=e.ticks&&e.ticks[k];return`<td><button type="button" class="st${on?' on':''}" data-st="${k}" data-id="${e.id}" aria-label="${STEPN[i]}"${dt?` data-tip="${fmtLong(dt)}"`:''}>${on?'✓':''}</button></td>`}).join('')}<td class="tn${tn&&!tn.done?' open':''}">${turnTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`;continue}
   html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}<td>${esc(e.category||'')}</td><td>${col(g=>g.t)}</td><td>${col(g=>g.sf.length?rng(g.sf):'')}</td><td>${col(g=>g.psf.length?rng(g.psf):'')}</td><td>${(e.specialHighlights||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</td><td class="${complete(e)?'ok6':''}">${statusTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`}
  $('#tbody').innerHTML=html;
  const total=list.filter(e=>!S.ui.collapsed[e.dateReceived.slice(0,7)]).length;
@@ -369,7 +375,7 @@ function formHTML(){return `<form id="form" autocomplete="off">
   <div class="c2"><label>Category</label><select id="f_category"><option value=""></option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
   <div class="c6"><label>Highlights</label><input id="f_specialHighlights" placeholder="comma separated"><div id="chips" style="margin-top:4px"></div></div>
  </div>
- <div id="stepsBox"><div class="stp on"><label class="ck"><input type="checkbox" checked disabled><span>Received instruction</span></label><input type="date" id="d_received" class="dd"></div>${TICKS.map((k,i)=>`<div class="stp"><label class="ck"><input type="checkbox" id="c_${k}"><span>${STEPN[i]}</span></label><input type="date" id="d_${k}" class="dd"></div>`).join('')}</div>
+ <div id="stepsBox"><button type="button" class="qb" id="stepHelp" aria-label="Dashboard codes">?</button><div id="hp">${HELP.map(r=>`<div class="hr"><b>${r[0]}</b><span>${r[1]}</span><i>${r[2]}</i></div>`).join('')}</div><div class="stp on"><label class="ck"><input type="checkbox" checked disabled><span>Received instruction</span></label><input type="date" id="d_received" class="dd"></div>${TICKS.map((k,i)=>`<div class="stp"><label class="ck"><input type="checkbox" id="c_${k}"><span>${STEPN[i]}</span></label><input type="date" id="d_${k}" class="dd"></div>`).join('')}</div>
  <div style="display:flex;justify-content:space-between;align-items:center"><b>Quote lines</b><button type="button" id="addLine">+ Add another line</button></div>
  <div id="qlWrap" style="margin-top:6px"><div id="qhead" class="qg"><div></div><div>Property type</div><div>Position / block</div><div>Units</div><div class="lo">Land (sf)</div><div>BUA (sf)</div><div>Selling price (RM)</div><div class="lo">Build cost psf</div><div>SP psf</div><div>Quoted psf</div><div class="lo">IV (RM)</div><div>Diff %</div><div></div><div></div></div><div id="qls"></div></div><button type="button" id="addLine2" style="margin-bottom:10px">+ Add another line</button>
  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><b>Comps</b><button type="button" id="addComp">+ Add comp</button></div>
@@ -426,6 +432,8 @@ $('#formWrap').addEventListener('input',e=>{const t=e.target;if(t.closest('.ql')
  if(t.id==='f_project'||t.id==='f_district'||t.id==='f_bank'||t.id==='f_jobType'||t.id==='f_dateReceived'){F.dupOk=false;const dw=$('#dupWarn');dw&&dw.remove()}
  if(t.id==='f_project'||t.id==='f_district'||t.id==='f_locationDetail'||t.id==='f_developer')refreshSeen();if(t.id==='f_specialHighlights')chips();warnings();draftSave()});
 $('#formWrap').addEventListener('click',ev=>{const t=ev.target;
+ if(t.id==='stepHelp'){$('#hp').classList.toggle('open');return}
+ if(!t.closest('#hp'))$('#hp')&&$('#hp').classList.remove('open');
  if(t.id==='addLine'||t.id==='addLine2')addLine();
  else if(t.dataset.note!==undefined){const q=t.closest('.ql');q.classList.toggle('shn');if(q.classList.contains('shn'))q.querySelector('[data-f=lineNote]').focus()}
  else if(t.dataset.rm!==undefined){t.closest('.ql').remove();anyLanded();warnings();draftSave()}
@@ -547,6 +555,7 @@ async function api(method,url,body,interactive,retry){
  return r.json()}
 const H_BASE=['refNo','id','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf'];
 const H_TAIL=['compsJson','notes','createdAt','updatedAt','deleted'];
+const HL={site:'Site visit',drafting:'Draft',checking:'Checking',checked:'Checked',signed:'Signed',emailed:'Emailed',turnoverDays:'TAT days'},HLR=Object.fromEntries(Object.entries(HL).map(([k,v])=>[v,k]));
 const HEAD_EF=[...H_BASE,'done',...H_TAIL],HEAD_PAR=[...H_BASE,...TICKS,'turnoverDays',...H_TAIL];
 const HEAD_L=['entryId','id','propertyType','position','units','land','landTo','bua','buaTo','sp','spTo','buildCostPsf','quotedPsf','quotedPsfTo','iv','diffPercent','lineNote'];
 const safe=v=>typeof v==='string'&&/^[=+\-@]/.test(v)?"'"+v:v;
@@ -555,7 +564,7 @@ function buildValues(){
  const srt=S.entries.slice().sort((a,b)=>a.dateReceived.localeCompare(b.dateReceived));
  const lr=[];S.entries.forEach(e=>linesOf(e).forEach(l=>lr.push([l.entryId,l.id,safe(l.propertyType||''),safe(l.position||''),l.units??'',l.land??'',l.landTo??'',l.sf??'',l.sfTo??'',l.sp??'',l.spTo??'',l.bc??'',l.psf??'',l.psfTo??'',effIV(l)!=null?Math.round(effIV(l)):'',l.sp&&effIV(l)!=null?(l.sp-effIV(l))/l.sp:'',safe(l.lineNote||'')])));
  const cr=[];S.entries.forEach(e=>(e.comps||[]).forEach(c=>{const p=compPsf(c);cr.push([e.id,safe(c.name||''),c.date||'',c.price??'',c.size??'',p!=null?Math.round(p*100)/100:''])}));
- return{EF:[HEAD_EF,...srt.filter(e=>e.jobType!=='PAR').map(e=>rowOf(e,HEAD_EF))],PAR:[HEAD_PAR,...srt.filter(e=>e.jobType==='PAR').map(e=>rowOf(e,HEAD_PAR))],L:[HEAD_L,...lr],C:[['entryId','name','date','price','size','psf'],...cr]}}
+ return{EF:[HEAD_EF,...srt.filter(e=>e.jobType!=='PAR').map(e=>rowOf(e,HEAD_EF))],PAR:[HEAD_PAR.map(h=>HL[h]||h),...srt.filter(e=>e.jobType==='PAR').map(e=>rowOf(e,HEAD_PAR))],L:[HEAD_L,...lr],C:[['entryId','name','date','price','size','psf'],...cr]}}
 const hdrReq=id=>({repeatCell:{range:{sheetId:id,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});
 const fmtReq=(id,col,type,pattern)=>({repeatCell:{range:{sheetId:id,startRowIndex:1,startColumnIndex:col,endColumnIndex:col+1},cell:{userEnteredFormat:{numberFormat:{type,pattern}}},fields:'userEnteredFormat.numberFormat'}});
 function formatReqs(ids){const r=[ids.ef,ids.par,ids.l,ids.c].map(hdrReq);TICKS.forEach(k=>r.push(fmtReq(ids.par,HEAD_PAR.indexOf(k),'DATE','dd/mm/yyyy')));r.push(fmtReq(ids.c,2,'DATE','dd/mm/yyyy'),fmtReq(ids.l,HEAD_L.indexOf('diffPercent'),'PERCENT','0.0%'));
@@ -614,7 +623,7 @@ async function restoreFromSheet(){
   const L=tab.QuoteLines||[],CM=tab.Comps||[],EROWS=[].concat(tab.EF||[],tab.PAR||[],tab.Entries||[]);
   const cmBy={};CM.slice(1).forEach(r=>{if(!r[0])return;const k=String(r[0]);(cmBy[k]=cmBy[k]||[]).push({id:uuid(),name:String(r[1]==null?'':r[1]),date:typeof r[2]==='number'?toISOd(r[2]).slice(0,10):String(r[2]||''),price:r[3]===''||r[3]==null?null:+r[3],size:r[4]===''||r[4]==null?null:+r[4],psf:(r[3]===''||r[3]==null||r[4]===''||r[4]==null)&&r[5]!==''&&r[5]!=null?+r[5]:null})});
   const T=v=>v==null?'':String(v),B=v=>v===true||v==='TRUE'||v===1,N=v=>v===''||v==null||isNaN(+v)?null:+v;
-  const entries=[];['EF','PAR','Entries'].forEach(tn=>{const E=tab[tn]||[];if(!E.length)return;const hE=E[0]||[],ix={};hE.forEach((h,i)=>ix[h]=i);const gv=(r,h)=>r[ix[h]];
+  const entries=[];['EF','PAR','Entries'].forEach(tn=>{const E=tab[tn]||[];if(!E.length)return;const hE=E[0]||[],ix={};hE.forEach((h,i)=>{ix[h]=i;if(HLR[h])ix[HLR[h]]=i});const gv=(r,h)=>r[ix[h]];
   E.slice(1).filter(r=>gv(r,'id')).forEach(r=>{entries.push((()=>{let comps=[];try{comps=JSON.parse(gv(r,'compsJson')||'[]')}catch(_){}
    if(!comps.length)comps=cmBy[T(gv(r,'id'))]||[];
    const ticks={},stepDates={};ALLT.forEach(k=>{const v=gv(r,k);ticks[k]=B(v);if(TICKS.includes(k)){const d=typeof v==='number'&&v>20000?toISOd(v).slice(0,10):(typeof v==='string'&&DT.test(v)?v.slice(0,10):'');if(d){stepDates[k]=d;ticks[k]=true}}});const dr=gv(r,'dateReceived');
