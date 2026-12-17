@@ -42,6 +42,11 @@ tr.rep{background:#fff4e6}tr.rep:hover{background:#ffecd2}.rn{font-size:11px;col
 .mu{color:var(--mu)}.tag{display:inline-block;background:#f3f4f6;color:#111827;border-radius:4px;padding:0 6px;font-size:12px;margin:0 2px 2px 0}
 .age{font-size:11px;border-radius:4px;padding:1px 6px;background:#f3f4f6;color:var(--mu);white-space:nowrap}.age.old{background:#fef3c7;color:#92400e}
 .ok6{color:var(--gr);font-weight:600}
+.tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}.tabs button{border:0;border-radius:0;background:#fff;padding:5px 14px}.tabs button.on{background:#111;color:#fff}
+button.st{width:56px;height:26px;padding:0 6px;font-size:12px;border-radius:4px;background:#fff;color:var(--mu);border:1px solid var(--line)}button.st.on{background:#111;border-color:#111;color:#fff}
+#sp{display:none;position:fixed;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px #0002;padding:10px;z-index:60;font-size:12px;width:190px}#sp b{display:block;margin-bottom:6px}#sp input{width:100%;margin-bottom:8px}#sp .r{display:flex;gap:6px}
+.sd{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}.sd label{margin:0}
+.tn{white-space:nowrap}.tn.open{color:var(--mu)}
 #drawer,#settings,#modal{position:fixed;inset:0;background:#0006;z-index:50;display:none;justify-content:flex-end}
 #drawer.open,#settings.open,#modal.open{display:flex}
 .dr{background:var(--bg);width:100%;height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:0}.dr .g{max-width:900px}
@@ -82,11 +87,12 @@ tr.rep{background:#fff4e6}tr.rep:hover{background:#ffecd2}.rn{font-size:11px;col
   <div id="pill"></div>
   <button class="ib" id="newBtn" title="New entry" aria-label="New entry"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="ib" id="setBtn" title="Settings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-  <div id="pop"></div>
+  <div id="pop"></div><div id="sp"></div>
 </header>
 <div class="toolbar">
+  <div class="tabs" id="tabs"><button type="button" data-p="EF">EF</button><button type="button" data-p="PAR">PAR</button></div>
   <input type="search" id="q" placeholder="Search">
-  <select id="fBank"></select><select id="fType"></select><select id="fCat"><option value="">Category</option><option>Residential</option><option>Commercial</option><option>Industrial</option><option>Mixed</option></select><select id="fDist"></select><select id="fPT"></select><select id="fYear"></select>
+  <select id="fBank"></select><select id="fCat"><option value="">Category</option><option>Residential</option><option>Commercial</option><option>Industrial</option><option>Mixed</option></select><select id="fDist"></select><select id="fPT"></select><select id="fYear"></select>
   <label style="display:flex;gap:4px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" id="fInc">Incomplete only</label>
   <label style="display:flex;gap:4px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" id="fRep">Repeats only</label>
   <span class="mu" id="count"></span>
@@ -148,7 +154,7 @@ function writeEntry(e,lines){const t=db.transaction(['entries','lines'],'readwri
 function putEntriesOnly(arr){const t=db.transaction('entries','readwrite');arr.forEach(e=>t.objectStore('entries').put(e));return txDone(t)}
 
 /* ---------- state ---------- */
-const S={entries:[],lines:[],by:new Map(),set:{},ui:{sort:'dateReceived',dir:-1,limit:300,collapsed:{}}};
+const S={entries:[],lines:[],by:new Map(),set:{},ui:{sort:'dateReceived',dir:-1,limit:300,collapsed:{},page:'EF'}};
 const DEFSET={ageMonths:6,lastJobType:'EF',lastBank:'',clientId:'',sheetId:'',sheetIds:{},lastBackup:null,consented:false};
 function rebuild(){S.by=new Map();S.lines.forEach(l=>{if(!S.by.has(l.entryId))S.by.set(l.entryId,[]);S.by.get(l.entryId).push(l)});S.by.forEach(a=>a.sort((x,y)=>(x.order||0)-(y.order||0)));hay.clear();repMap=null}
 const linesOf=e=>S.by.get(e.id)||[];
@@ -157,6 +163,10 @@ const saveSet=()=>metaSet('settings',S.set);
 function diffPct(e){const sp=num(e.sellingPrice),iv=num(e.indicativeValue);return sp&&iv!=null&&sp>0?(sp-iv)/sp*100:null}
 function tickN(e){return TICKS.filter(k=>e.ticks&&e.ticks[k]).length}
 const isPAR=e=>e.jobType==='PAR';
+const STEPN=['Analysis','Quote','Comparables','Draft reply','Emailed draft','Emailed client'];
+function stepDates(e){return TICKS.map(k=>e.stepDates&&e.stepDates[k]).filter(Boolean).sort()}
+function turnover(e){const d=stepDates(e);if(!d.length)return null;const a=new Date(d[0]+'T00:00:00'),done=tickN(e)===6;const b=done?new Date(d[d.length-1]+'T00:00:00'):new Date(todayISO()+'T00:00:00');return{days:Math.max(0,Math.round((b-a)/864e5)),done}}
+const turnTxt=e=>{const t=turnover(e);if(!t)return'';return(t.days===0?'Same day':t.days+' day'+(t.days>1?'s':''))+(t.done?'':' so far')};
 const complete=e=>isPAR(e)?tickN(e)===6:!!(e.ticks&&e.ticks.done);
 const statusTxt=e=>isPAR(e)?tickN(e)+'/6':(e.ticks&&e.ticks.done?'✓':'');
 function range(a,b){return a==null&&b==null?'':(b!=null&&a!=null?fmtNum(a)+'–'+fmtNum(b):fmtNum(a!=null?a:b))}
@@ -197,29 +207,32 @@ function doneBefore(e){const p=getRep().get(e.id);if(!p)return'';const o=p[0];re
 const titleCase=t=>(t||'').replace(/\b\w/g,c=>c.toUpperCase());
 const locOf=e=>{const m=mukimOf(e.locationDetail);return[m?titleCase(m):'',e.district].filter(Boolean).join(', ')};
 function typeGroups(e){const g=new Map();linesOf(e).forEach(l=>{const k=norm(l.propertyType);if(!g.has(k))g.set(k,{t:l.propertyType||'–',sf:[],psf:[]});const x=g.get(k);[l.sf,l.sfTo].forEach(v=>v!=null&&x.sf.push(v));spPsf(l).forEach(v=>x.psf.push(v))});return[...g.values()]}
+const DT=/^\d{4}-\d\d-\d\d/;
 const NOP=/^(EF|PAR)-(\d+)$/;
 function nextNo(type){let m=0;S.entries.forEach(e=>{const x=NOP.exec(e.refNo||'');if(x&&x[1]===type)m=Math.max(m,+x[2])});return type+'-'+String(m+1).padStart(2,'0')}
 async function ensureNumbers(){const need=S.entries.filter(e=>!NOP.test(e.refNo||'')).sort(byOld);if(!need.length)return;
  for(const e of need){e.refNo=nextNo(e.jobType==='PAR'?'PAR':'EF');e.dirty=true;e.updatedAt=nowISO()}
  await putEntriesOnly(need);rebuild()}
-const COLS=[['refNo','No.'],['dateReceived','Date'],['ourRef','Bank ref'],['jobType','Job'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],['category','Category'],['','Type'],['','BUA (sf)'],['','SP psf'],['','Highlights'],['status','Status']];
-function drawHead(){$('#thead').innerHTML=COLS.map(([k,t])=>`<th data-k="${k}">${t}${S.ui.sort===k?(S.ui.dir>0?' ▲':' ▼'):''}</th>`).join('')}
-function sortVal(e,k){if(k==='status')return isPAR(e)?tickN(e):(e.ticks&&e.ticks.done?6:0);return(e[k]||'').toString().toLowerCase()}
+const COLS_EF=[['refNo','Job'],['dateReceived','Date'],['ourRef','Bank ref'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],['category','Category'],['','Type'],['','BUA (sf)'],['','SP psf'],['','Highlights'],['status','Status']];
+const COLS_PAR=[['refNo','Job'],['dateReceived','Date'],['ourRef','Bank ref'],['bank','Bank'],['project','Project'],['developer','Developer'],['district','Location'],...STEPN.map(n=>['',n]),['turn','Turnover']];
+const cols=()=>S.ui.page==='PAR'?COLS_PAR:COLS_EF;
+function drawHead(){$('#thead').innerHTML=cols().map(([k,t])=>`<th data-k="${k}">${t}${S.ui.sort===k?(S.ui.dir>0?' ▲':' ▼'):''}</th>`).join('')}
+function sortVal(e,k){if(k==='turn'){const t=turnover(e);return t?String(t.days).padStart(6,'0'):''}if(k==='status')return isPAR(e)?tickN(e):(e.ticks&&e.ticks.done?6:0);return(e[k]||'').toString().toLowerCase()}
 function fillFilters(){
- const keep={b:$('#fBank').value,t:$('#fType').value,d:$('#fDist').value,p:$('#fPT').value,y:$('#fYear').value};
+ const keep={b:$('#fBank').value,d:$('#fDist').value,p:$('#fPT').value,y:$('#fYear').value};
  const opt=(label,arr)=>`<option value="">${label}</option>`+arr.map(v=>`<option>${esc(v)}</option>`).join('');
  const pts=new Map();S.lines.forEach(l=>{const e=S.entries.find&&0;if(l.propertyType)pts.set(norm(l.propertyType),l.propertyType)});
- $('#fBank').innerHTML=opt('Bank',uniqVals('bank').sort());$('#fType').innerHTML=opt('Type',['EF','PAR']);$('#fDist').innerHTML=opt('District',uniqVals('district').sort());
+ $('#fBank').innerHTML=opt('Bank',uniqVals('bank').sort());$('#fDist').innerHTML=opt('District',uniqVals('district').sort());
  $('#fPT').innerHTML=opt('Property type',[...pts.values()].sort());
  $('#fYear').innerHTML=opt('Year',[...new Set(live().map(e=>e.dateReceived.slice(0,4)))].sort().reverse());
- $('#fBank').value=keep.b;$('#fType').value=keep.t;$('#fDist').value=keep.d;$('#fPT').value=keep.p;$('#fYear').value=keep.y;
+ $('#fBank').value=keep.b;$('#fDist').value=keep.d;$('#fPT').value=keep.p;$('#fYear').value=keep.y;
  const dl=(id,seed,f)=>{const m=new Map();seed.concat(f?uniqVals(f):[]).forEach(v=>m.set(v.toLowerCase(),v));$(id).innerHTML=[...m.values()].map(v=>`<option value="${esc(v)}">`).join('')};
  dl('#dlBank',SEED_BANKS,'bank');dl('#dlDist',SEED_DIST,'district');
  const pm=new Map();SEED_PT.concat([...pts.values()]).forEach(v=>pm.set(norm(v),v));$('#dlPT').innerHTML=[...pm.values()].map(v=>`<option value="${esc(v)}">`).join('')}
-function filtered(){
- const q=toks($('#q').value),fb=$('#fBank').value,ft=$('#fType').value,fd=$('#fDist').value,fp=$('#fPT').value,fy=$('#fYear').value,fc=$('#fCat').value,inc=$('#fInc').checked,fr=$('#fRep').checked;
+function filtered(pg){pg=pg||S.ui.page;
+ const q=toks($('#q').value),fb=$('#fBank').value,fd=$('#fDist').value,fp=$('#fPT').value,fy=$('#fYear').value,fc=$('#fCat').value,inc=$('#fInc').checked,fr=$('#fRep').checked;
  return live().filter(e=>{
-  if(fb&&e.bank!==fb)return false;if(ft&&e.jobType!==ft)return false;if(fd&&e.district!==fd)return false;if(fy&&e.dateReceived.slice(0,4)!==fy)return false;
+  if(fb&&e.bank!==fb)return false;if((e.jobType==='PAR')!==(pg==='PAR'))return false;if(fd&&e.district!==fd)return false;if(fy&&e.dateReceived.slice(0,4)!==fy)return false;
   if(fc&&e.category!==fc)return false;
   if(inc&&complete(e))return false;
   if(fr&&!getRep().has(e.id))return false;
@@ -230,17 +243,21 @@ function drawTable(){
  drawHead();fillFilters();
  const list=filtered(),k=S.ui.sort,dir=S.ui.dir;
  list.sort((a,b)=>{const m=b.dateReceived.slice(0,7).localeCompare(a.dateReceived.slice(0,7));if(m)return m;const x=sortVal(a,k),y=sortVal(b,k);return(x<y?-1:x>y?1:b.createdAt.localeCompare(a.createdAt)*(k==='dateReceived'?-dir:1))*(x===y?1:dir)});
+ document.querySelectorAll('#tabs button').forEach(b=>{const n=live().filter(e=>(e.jobType==='PAR')===(b.dataset.p==='PAR')).length;b.textContent=b.dataset.p+' '+n;b.classList.toggle('on',b.dataset.p===S.ui.page)});
  $('#count').textContent=list.length+' of '+live().length+' entries · EF '+live().filter(e=>e.jobType!=='PAR').length+' · PAR '+live().filter(e=>e.jobType==='PAR').length;
  let html='',rows=0,cur='',shown=0;
- if(!list.length)html=`<tr><td colspan="14" class="mu" style="padding:24px">${live().length?'No matches.':'No entries yet. Press New entry.'}</td></tr>`;
+ if(!list.length)html=`<tr><td colspan="${cols().length}" class="mu" style="padding:24px">${live().length?'No matches.'+(()=>{const o=S.ui.page==='PAR'?'EF':'PAR',n=filtered(o).length;return n?` ${n} on ${o}.`:''})():'No entries yet. Press New entry.'}</td></tr>`;
  for(const e of list){
   const mk=e.dateReceived.slice(0,7);
-  if(mk!==cur){cur=mk;const n=list.filter(x=>x.dateReceived.slice(0,7)===mk).length;html+=`<tr class="mh" data-m="${mk}"><td colspan="14">${S.ui.collapsed[mk]?'▸':'▾'} ${MONTHS[+mk.slice(5)-1]} ${mk.slice(0,4)} <span class="mu">(${n})</span></td></tr>`}
+  if(mk!==cur){cur=mk;const n=list.filter(x=>x.dateReceived.slice(0,7)===mk).length;html+=`<tr class="mh" data-m="${mk}"><td colspan="${cols().length}">${S.ui.collapsed[mk]?'▸':'▾'} ${MONTHS[+mk.slice(5)-1]} ${mk.slice(0,4)} <span class="mu">(${n})</span></td></tr>`}
   if(S.ui.collapsed[mk])continue;
   if(shown>=S.ui.limit)break;shown++;
   const tg=typeGroups(e),db=doneBefore(e);
   const col=f=>tg.map(g=>`<div class="gp">${esc(f(g))}</div>`).join('');
-  html+=`<tr class="row${db?' rep':''}" data-id="${e.id}"><td>${esc(e.refNo||'')}</td><td>${fmtDate(e.dateReceived)}</td><td>${esc(e.ourRef)}</td><td>${e.jobType}</td><td>${esc(e.bank)}</td><td><b>${esc(e.project)}</b>${db?`<div class="rn">${esc(db)}</div>`:''}</td><td>${esc(e.developer||'')}</td><td>${esc(locOf(e))}</td><td>${esc(e.category||'')}</td><td>${col(g=>g.t)}</td><td>${col(g=>g.sf.length?rng(g.sf):'')}</td><td>${col(g=>g.psf.length?rng(g.psf):'')}</td><td>${(e.specialHighlights||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</td><td class="${complete(e)?'ok6':''}">${statusTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`}
+  const jd=`<td>${esc(e.refNo||'')}</td><td>${fmtDate(e.dateReceived)}</td><td>${esc(e.ourRef)}</td>`;
+  const common=`<td>${esc(e.bank)}</td><td><b>${esc(e.project)}</b>${db?`<div class="rn">${esc(db)}</div>`:''}</td><td>${esc(e.developer||'')}</td><td>${esc(locOf(e))}</td>`;
+  if(S.ui.page==='PAR'){const tn=turnover(e);html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}${TICKS.map((k,i)=>{const dt=e.stepDates&&e.stepDates[k];return`<td><button type="button" class="st${e.ticks&&e.ticks[k]?' on':''}" data-st="${k}" data-id="${e.id}" title="${STEPN[i]}">${dt?fmtDate(dt).slice(0,5):(e.ticks&&e.ticks[k]?'✓':'')}</button></td>`}).join('')}<td class="tn${tn&&!tn.done?' open':''}">${turnTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`;continue}
+  html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}<td>${esc(e.category||'')}</td><td>${col(g=>g.t)}</td><td>${col(g=>g.sf.length?rng(g.sf):'')}</td><td>${col(g=>g.psf.length?rng(g.psf):'')}</td><td>${(e.specialHighlights||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</td><td class="${complete(e)?'ok6':''}">${statusTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`}
  $('#tbody').innerHTML=html;
  const total=list.filter(e=>!S.ui.collapsed[e.dateReceived.slice(0,7)]).length;
  $('#more').innerHTML=total>shown?`<button id="moreBtn">Show more (${total-shown})</button>`:'';
@@ -353,18 +370,18 @@ function formHTML(){return `<form id="form" autocomplete="off">
   <div class="c6"><label>Remarks</label><input id="f_remarks"></div>
   <div class="c6"><label>Notes</label><textarea id="f_notes" rows="3"></textarea></div>
  </div>
- <div class="ticks" id="tkPAR">${TICKS.map(k=>`<label><input type="checkbox" id="t_${k}">${k}</label>`).join('')}</div><div class="ticks" id="tkEF"><label><input type="checkbox" id="t_done">done</label></div>
+ <div class="sd" id="tkPAR">${TICKS.map((k,i)=>`<div><label>${STEPN[i]}</label><input type="date" id="d_${k}"></div>`).join('')}</div><div class="ticks" id="tkEF"><label><input type="checkbox" id="t_done">done</label></div>
  <div id="warns"></div>
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pri" type="submit">Save</button><button type="button" id="saveAdd">Save and add another</button><button type="button" id="cancelBtn">Cancel</button><span class="grow"></span><button type="button" class="danger" id="delBtn">Delete</button></div>
  </form>`}
 const FIELDS=['dateReceived','jobType','ourRef','bank','project','developer','district','locationDetail','category','specialHighlights','mf','remarks','notes'];
 function setForm(d,lines){FIELDS.forEach(k=>{if(d[k]!==undefined&&d[k]!==null)$('#f_'+k).value=d[k]});
- if(d.ticks)ALLT.forEach(k=>$('#t_'+k).checked=!!d.ticks[k]);
+ if(d.ticks)ALLT.forEach(k=>{const c=$('#t_'+k);if(c)c.checked=!!d.ticks[k]});TICKS.forEach(k=>$('#d_'+k).value=(d.stepDates&&d.stepDates[k])||'');
  if(lines){$('#qls').innerHTML='';lines.forEach(l=>$('#qls').appendChild(qlRow(l)))}
  if(d.comps){$('#comps').innerHTML='';d.comps.forEach(c=>$('#comps').appendChild(compRow(c)))}
  chips();diffShow();anyLanded();showTicks()}
 function showTicks(){const par=$('#f_jobType').value==='PAR';$('#tkPAR').style.display=par?'':'none';$('#tkEF').style.display=par?'none':''}
-function collect(){const d={};FIELDS.forEach(k=>d[k]=$('#f_'+k).value);d.ticks={};ALLT.forEach(k=>d.ticks[k]=$('#t_'+k).checked);d.comps=collectComps();
+function collect(){const d={};FIELDS.forEach(k=>d[k]=$('#f_'+k).value);d.ticks={};d.stepDates={};TICKS.forEach(k=>{const v=$('#d_'+k).value;if(v)d.stepDates[k]=v;d.ticks[k]=!!v});d.ticks.done=$('#t_done').checked;d.comps=collectComps();
  const lines=[...$('#qls').children].map((r,i)=>{const o={id:r.dataset.id,entryId:F.id,order:i};r.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;o[f]=['propertyType','lineNote','position'].includes(f)?inp.value.trim():num(inp.value)});;o.landed=r.querySelector('[data-landed]').checked;if(!o.landed){o.land=null;o.landTo=null;o.bc=null;o.iv=null}return o})
   .filter(l=>l.bc!=null||l.propertyType||l.position||l.units!=null||l.land!=null||l.landTo!=null||l.sf!=null||l.sfTo!=null||l.sp!=null||l.spTo!=null||l.iv!=null||l.psf!=null||l.psfTo!=null||l.lineNote);
  return{d,lines}}
@@ -383,7 +400,7 @@ function openForm(e,prefill,draft){
  $('#formWrap').innerHTML=formHTML();
  F.isNew=!e;F.id=e?e.id:uuid();F.dupOk=false;F.created=e?e.createdAt:null;
  $('#fTitle').textContent=e?'Edit entry'+(e.refNo?' · '+e.refNo:''):'New entry';$('#delBtn').style.display=e?'':'none';
- const base=e?e:{dateReceived:todayISO(),jobType:S.set.lastJobType||'EF',bank:S.set.lastBank||'',ticks:{}};
+ const base=e?e:{dateReceived:todayISO(),jobType:S.ui.page==='PAR'?'PAR':'EF',bank:S.set.lastBank||'',ticks:{}};
  setForm({...base,...(prefill||{})},e?linesOf(e):(prefill&&prefill._lines)||[]);
  if(draft){setForm(draft.d,draft.lines)}
  if(!$('#qls').children.length&&F.isNew)$('#qls').appendChild(qlRow());anyLanded();
@@ -415,7 +432,7 @@ async function submitForm(again){
   const dup=live().find(e=>e.id!==F.id&&norm(e.project)===norm(d.project)&&e.bank===d.bank.trim()&&e.jobType===d.jobType&&Math.abs(new Date(e.dateReceived).getTime()-dt)<=lim);
   if(dup){F.again=again;$('#dupWarn')&&$('#dupWarn').remove();$('#warns').insertAdjacentHTML('beforeend',`<div class="warn" id="dupWarn">Possible duplicate: same project, bank and type on ${fmtDate(dup.dateReceived)}. <button type="button" id="dupGo">Save anyway</button></div>`);return}}
  const old=S.entries.find(e=>e.id===F.id),now=nowISO();
- const e={id:F.id,schemaVersion:SCHEMA,dateReceived:d.dateReceived,ourRef:d.ourRef.trim(),jobType:d.jobType,bank:d.bank.trim(),project:d.project,developer:d.developer.trim(),district:d.district.trim(),locationDetail:d.locationDetail.trim(),category:d.category,specialHighlights:d.specialHighlights.split(',').map(s=>s.trim()).filter(Boolean).join(', '),remarks:d.remarks.trim(),sellingPrice:old?old.sellingPrice:null,indicativeValue:old?old.indicativeValue:null,compsSummary:old?old.compsSummary:'',comps:d.comps,mf:d.mf.trim(),ticks:d.ticks,notes:d.notes.trim(),createdAt:old?old.createdAt:now,updatedAt:now,deleted:false,dirty:true};
+ const e={id:F.id,schemaVersion:SCHEMA,dateReceived:d.dateReceived,ourRef:d.ourRef.trim(),jobType:d.jobType,bank:d.bank.trim(),project:d.project,developer:d.developer.trim(),district:d.district.trim(),locationDetail:d.locationDetail.trim(),category:d.category,specialHighlights:d.specialHighlights.split(',').map(s=>s.trim()).filter(Boolean).join(', '),remarks:d.remarks.trim(),sellingPrice:old?old.sellingPrice:null,indicativeValue:old?old.indicativeValue:null,compsSummary:old?old.compsSummary:'',comps:d.comps,mf:d.mf.trim(),ticks:d.ticks,stepDates:d.stepDates,notes:d.notes.trim(),createdAt:old?old.createdAt:now,updatedAt:now,deleted:false,dirty:true};
  e.refNo=(old&&old.jobType===e.jobType&&NOP.test(old.refNo||''))?old.refNo:nextNo(e.jobType);
  await commit(e,lines);
  S.set.lastJobType=e.jobType;S.set.lastBank=e.bank;await saveSet();
@@ -442,7 +459,7 @@ const ECOLS=['id','refNo','dateReceived','ourRef','jobType','bank','project','de
 const LCOLS=['lineId','propertyType','position','units','land','landTo','bua','buaTo','sp','spTo','bc','quotedPsf','quotedPsfTo','iv','diffPercent','lineNote'];
 const lineDiff=l=>{const v=effIV(l);return l.sp&&v!=null?((l.sp-v)/l.sp*100).toFixed(1):''};
 const csvCell=v=>{v=v==null?'':String(v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-function entryRow(e){const dp=diffPct(e);return ECOLS.map(c=>c==='compsJson'?JSON.stringify(e.comps||[]):ALLT.includes(c)?(e.ticks&&e.ticks[c]?1:0):c==='deleted'?(e.deleted?1:0):e[c])}
+function entryRow(e){const dp=diffPct(e);return ECOLS.map(c=>c==='compsJson'?JSON.stringify(e.comps||[]):TICKS.includes(c)?((e.stepDates&&e.stepDates[c])||(e.ticks&&e.ticks[c]?1:0)):ALLT.includes(c)?(e.ticks&&e.ticks[c]?1:0):c==='deleted'?(e.deleted?1:0):e[c])}
 async function exportCSV(){const rows=[ECOLS.concat(LCOLS)];
  S.entries.forEach(e=>{const ls=linesOf(e);if(!ls.length)rows.push(entryRow(e).concat(LCOLS.map(()=>'')));ls.forEach(l=>rows.push(entryRow(e).concat([l.id,l.propertyType,l.position,l.units,l.land,l.landTo,l.sf,l.sfTo,l.sp,l.spTo,l.bc,l.psf,l.psfTo,l.iv,lineDiff(l),l.lineNote])))});
  if(await saveFile('solididud-'+todayISO()+'.csv','﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv','csv')){toast('CSV saved')}}
@@ -451,7 +468,7 @@ function parseCSV(t){t=t.replace(/^﻿/,'');const out=[];let row=[],c='',q=false
  if(c!==''||row.length){row.push(c);out.push(row)}return out.filter(r=>r.some(x=>x!==''))}
 function fromCSV(text){const rows=parseCSV(text);const h=rows.shift();const ix=n=>h.indexOf(n);const map=new Map(),lines=[];
  rows.forEach(r=>{const g=n=>{const i=ix(n);return i<0?'':r[i]};let id=g('id')||uuid();
-  if(!map.has(id)){const now=nowISO();map.set(id,{id,schemaVersion:SCHEMA,refNo:g('refNo'),dateReceived:g('dateReceived')||todayISO(),ourRef:g('ourRef'),jobType:g('jobType')||'EF',bank:g('bank'),project:g('project'),developer:g('developer'),district:g('district'),locationDetail:g('locationDetail'),category:g('category'),specialHighlights:g('specialHighlights'),remarks:g('remarks'),sellingPrice:null,indicativeValue:null,compsSummary:g('compsSummary'),mf:g('mf'),ticks:Object.fromEntries(ALLT.map(k=>[k,g(k)==='1'])),comps:(()=>{try{return JSON.parse(g('compsJson')||'[]')}catch(e){return[]}})(),notes:g('notes'),createdAt:g('createdAt')||now,updatedAt:g('updatedAt')||now,deleted:g('deleted')==='1'})}
+  if(!map.has(id)){const now=nowISO();map.set(id,{id,schemaVersion:SCHEMA,refNo:g('refNo'),dateReceived:g('dateReceived')||todayISO(),ourRef:g('ourRef'),jobType:g('jobType')||'EF',bank:g('bank'),project:g('project'),developer:g('developer'),district:g('district'),locationDetail:g('locationDetail'),category:g('category'),specialHighlights:g('specialHighlights'),remarks:g('remarks'),sellingPrice:null,indicativeValue:null,compsSummary:g('compsSummary'),mf:g('mf'),ticks:Object.fromEntries(ALLT.map(k=>[k,g(k)==='1'||DT.test(g(k))])),stepDates:Object.fromEntries(TICKS.filter(k=>DT.test(g(k))).map(k=>[k,g(k).slice(0,10)])),comps:(()=>{try{return JSON.parse(g('compsJson')||'[]')}catch(e){return[]}})(),notes:g('notes'),createdAt:g('createdAt')||now,updatedAt:g('updatedAt')||now,deleted:g('deleted')==='1'})}
   const L={id:g('lineId')||uuid(),entryId:id,order:lines.filter(l=>l.entryId===id).length,propertyType:g('propertyType'),position:g('position'),units:num(g('units')),land:num(g('land')),landTo:num(g('landTo')),sf:num(g('bua')||g('sf')),sfTo:num(g('buaTo')||g('sfTo')),sp:num(g('sp')),spTo:num(g('spTo')),bc:num(g('bc')),psf:num(g('quotedPsf')||g('psf')),psfTo:num(g('quotedPsfTo')||g('psfTo')),iv:num(g('iv')),lineNote:g('lineNote')};
   if(L.bc!=null||L.propertyType||L.position||L.units!=null||L.land!=null||L.landTo!=null||L.sf!=null||L.sfTo!=null||L.sp!=null||L.spTo!=null||L.iv!=null||L.psf!=null||L.psfTo!=null||L.lineNote)lines.push(L)});
  return{entries:[...map.values()],lines}}
@@ -515,10 +532,10 @@ async function api(method,url,body,interactive,retry){
  return r.json()}
 const H_BASE=['refNo','id','dateReceived','ourRef','jobType','bank','project','developer','district','locationDetail','category','specialHighlights','remarks','mf'];
 const H_TAIL=['compsJson','notes','createdAt','updatedAt','deleted'];
-const HEAD_EF=[...H_BASE,'done',...H_TAIL],HEAD_PAR=[...H_BASE,...TICKS,...H_TAIL];
+const HEAD_EF=[...H_BASE,'done',...H_TAIL],HEAD_PAR=[...H_BASE,...TICKS,'turnoverDays',...H_TAIL];
 const HEAD_L=['entryId','id','propertyType','position','units','land','landTo','bua','buaTo','sp','spTo','buildCostPsf','quotedPsf','quotedPsfTo','iv','diffPercent','lineNote'];
 const safe=v=>typeof v==='string'&&/^[=+\-@]/.test(v)?"'"+v:v;
-const rowOf=(e,H)=>H.map(c=>ALLT.includes(c)?!!(e.ticks&&e.ticks[c]):c==='deleted'?!!e.deleted:c==='compsJson'?((e.comps||[]).length?JSON.stringify(e.comps):''):safe(e[c]==null?'':e[c]));
+const rowOf=(e,H)=>H.map(c=>c==='turnoverDays'?(turnover(e)?turnover(e).days:''):TICKS.includes(c)&&H.includes('turnoverDays')?((e.stepDates&&e.stepDates[c])||(e.ticks&&e.ticks[c]?'TRUE':'')):ALLT.includes(c)?!!(e.ticks&&e.ticks[c]):c==='deleted'?!!e.deleted:c==='compsJson'?((e.comps||[]).length?JSON.stringify(e.comps):''):safe(e[c]==null?'':e[c]));
 function buildValues(){
  const srt=S.entries.slice().sort((a,b)=>a.dateReceived.localeCompare(b.dateReceived));
  const lr=[];S.entries.forEach(e=>linesOf(e).forEach(l=>lr.push([l.entryId,l.id,safe(l.propertyType||''),safe(l.position||''),l.units??'',l.land??'',l.landTo??'',l.sf??'',l.sfTo??'',l.sp??'',l.spTo??'',l.bc??'',l.psf??'',l.psfTo??'',effIV(l)!=null?Math.round(effIV(l)):'',l.sp&&effIV(l)!=null?(l.sp-effIV(l))/l.sp:'',safe(l.lineNote||'')])));
@@ -526,7 +543,7 @@ function buildValues(){
  return{EF:[HEAD_EF,...srt.filter(e=>e.jobType!=='PAR').map(e=>rowOf(e,HEAD_EF))],PAR:[HEAD_PAR,...srt.filter(e=>e.jobType==='PAR').map(e=>rowOf(e,HEAD_PAR))],L:[HEAD_L,...lr],C:[['entryId','name','date','price','size','psf'],...cr]}}
 const hdrReq=id=>({repeatCell:{range:{sheetId:id,startRowIndex:0,endRowIndex:1},cell:{userEnteredFormat:{textFormat:{bold:true}}},fields:'userEnteredFormat.textFormat.bold'}});
 const fmtReq=(id,col,type,pattern)=>({repeatCell:{range:{sheetId:id,startRowIndex:1,startColumnIndex:col,endColumnIndex:col+1},cell:{userEnteredFormat:{numberFormat:{type,pattern}}},fields:'userEnteredFormat.numberFormat'}});
-function formatReqs(ids){const r=[ids.ef,ids.par,ids.l,ids.c].map(hdrReq);r.push(fmtReq(ids.c,2,'DATE','dd/mm/yyyy'),fmtReq(ids.l,HEAD_L.indexOf('diffPercent'),'PERCENT','0.0%'));
+function formatReqs(ids){const r=[ids.ef,ids.par,ids.l,ids.c].map(hdrReq);TICKS.forEach(k=>r.push(fmtReq(ids.par,HEAD_PAR.indexOf(k),'DATE','dd/mm/yyyy')));r.push(fmtReq(ids.c,2,'DATE','dd/mm/yyyy'),fmtReq(ids.l,HEAD_L.indexOf('diffPercent'),'PERCENT','0.0%'));
  [[ids.ef,HEAD_EF],[ids.par,HEAD_PAR]].forEach(([id,H])=>r.push(fmtReq(id,H.indexOf('dateReceived'),'DATE','dd/mm/yyyy'),fmtReq(id,H.indexOf('createdAt'),'DATE_TIME','dd/mm/yyyy hh:mm'),fmtReq(id,H.indexOf('updatedAt'),'DATE_TIME','dd/mm/yyyy hh:mm')));return r}
 const tabsOk=()=>{const i=S.set.sheetIds||{};return i.ef!=null&&i.par!=null&&i.l!=null&&i.c!=null};
 async function createSheet(){
@@ -585,8 +602,8 @@ async function restoreFromSheet(){
   const entries=[];['EF','PAR','Entries'].forEach(tn=>{const E=tab[tn]||[];if(!E.length)return;const hE=E[0]||[],ix={};hE.forEach((h,i)=>ix[h]=i);const gv=(r,h)=>r[ix[h]];
   E.slice(1).filter(r=>gv(r,'id')).forEach(r=>{entries.push((()=>{let comps=[];try{comps=JSON.parse(gv(r,'compsJson')||'[]')}catch(_){}
    if(!comps.length)comps=cmBy[T(gv(r,'id'))]||[];
-   const ticks={};ALLT.forEach(k=>ticks[k]=B(gv(r,k)));const dr=gv(r,'dateReceived');
-   return{id:T(gv(r,'id')),refNo:T(gv(r,'refNo')),schemaVersion:SCHEMA,dateReceived:typeof dr==='number'?toISOd(dr).slice(0,10):T(dr),ourRef:T(gv(r,'ourRef')),jobType:T(gv(r,'jobType'))||'EF',bank:T(gv(r,'bank')),project:T(gv(r,'project')),developer:T(gv(r,'developer')),district:T(gv(r,'district')),locationDetail:T(gv(r,'locationDetail')),category:T(gv(r,'category')),specialHighlights:T(gv(r,'specialHighlights')),remarks:T(gv(r,'remarks')),sellingPrice:null,indicativeValue:null,compsSummary:'',comps,mf:T(gv(r,'mf')),ticks,notes:T(gv(r,'notes')),createdAt:toISOd(gv(r,'createdAt'))||nowISO(),updatedAt:toISOd(gv(r,'updatedAt'))||nowISO(),deleted:B(gv(r,'deleted'))}})())})});
+   const ticks={},stepDates={};ALLT.forEach(k=>{const v=gv(r,k);ticks[k]=B(v);if(TICKS.includes(k)){const d=typeof v==='number'&&v>20000?toISOd(v).slice(0,10):(typeof v==='string'&&DT.test(v)?v.slice(0,10):'');if(d){stepDates[k]=d;ticks[k]=true}}});const dr=gv(r,'dateReceived');
+   return{id:T(gv(r,'id')),refNo:T(gv(r,'refNo')),schemaVersion:SCHEMA,dateReceived:typeof dr==='number'?toISOd(dr).slice(0,10):T(dr),ourRef:T(gv(r,'ourRef')),jobType:T(gv(r,'jobType'))||'EF',bank:T(gv(r,'bank')),project:T(gv(r,'project')),developer:T(gv(r,'developer')),district:T(gv(r,'district')),locationDetail:T(gv(r,'locationDetail')),category:T(gv(r,'category')),specialHighlights:T(gv(r,'specialHighlights')),remarks:T(gv(r,'remarks')),sellingPrice:null,indicativeValue:null,compsSummary:'',comps,mf:T(gv(r,'mf')),ticks,stepDates,notes:T(gv(r,'notes')),createdAt:toISOd(gv(r,'createdAt'))||nowISO(),updatedAt:toISOd(gv(r,'updatedAt'))||nowISO(),deleted:B(gv(r,'deleted'))}})())})});
   const hL=L[0]||[],jx={};hL.forEach((h,i)=>jx[h]=i);const lv=(r,h)=>r[jx[h]];
   const byE={};L.slice(1).filter(r=>lv(r,'entryId')&&lv(r,'id')).forEach(r=>{const k=T(lv(r,'entryId'));(byE[k]=byE[k]||[]).push(r)});
   const lines=[];Object.keys(byE).forEach(k=>byE[k].forEach((r,i)=>{
@@ -620,11 +637,26 @@ window.addEventListener('offline',()=>renderSync());
 setInterval(()=>{if(connected()&&(pendingN()||SYNC.err))runSync(false)},5*60*1000);
 
 /* ---------- wiring ---------- */
-$('#newBtn').onclick=()=>openForm(null);$('#setBtn').onclick=openSettings;
+$('#newBtn').onclick=()=>openForm(null);$('#tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S.ui.page=b.dataset.p;S.ui.sort='dateReceived';S.ui.dir=-1;S.ui.limit=300;drawTable()};$('#setBtn').onclick=openSettings;
 $('#tbody').addEventListener('click',e=>{const m=e.target.closest('tr.mh');if(m){S.ui.collapsed[m.dataset.m]=!S.ui.collapsed[m.dataset.m];drawTable();return}
+ const sb=e.target.closest('button.st');if(sb){openStep(sb);return}
  const r=e.target.closest('tr.row');if(r)openForm(S.entries.find(x=>x.id===r.dataset.id))});
+let SP=null;
+function closeStep(){$('#sp').style.display='none';SP=null}
+function openStep(btn){const e=S.entries.find(x=>x.id===btn.dataset.id),k=btn.dataset.st;if(!e)return;
+ if(SP&&SP.id===e.id&&SP.k===k){closeStep();return}
+ SP={id:e.id,k};const i=TICKS.indexOf(k),cur=(e.stepDates&&e.stepDates[k])||'';const box=$('#sp');
+ box.innerHTML=`<b>${STEPN[i]}</b><input type="date" id="spDate" value="${cur}"><div class="r"><button type="button" class="pri" id="spSave">Save</button>${(cur||(e.ticks&&e.ticks[k]))?'<button type="button" id="spClear">Clear</button>':''}</div>`;
+ const r=btn.getBoundingClientRect();box.style.display='block';box.style.top=Math.min(r.bottom+4,innerHeight-130)+'px';box.style.left=Math.min(r.left,innerWidth-210)+'px';setTimeout(()=>$('#spDate').focus(),10)}
+async function saveStep(clear){if(!SP)return;const e=S.entries.find(x=>x.id===SP.id);if(!e)return;const v=$('#spDate').value;if(!clear&&!v){$('#spDate').focus();return}
+ const n={...e,ticks:{...(e.ticks||{})},stepDates:{...(e.stepDates||{})},updatedAt:nowISO(),dirty:true};
+ if(clear){delete n.stepDates[SP.k];n.ticks[SP.k]=false}else{n.stepDates[SP.k]=v;n.ticks[SP.k]=true}
+ closeStep();await commit(n,linesOf(e).map(l=>({...l})));drawTable();scheduleSync(2000)}
+document.addEventListener('click',ev=>{const t=ev.target;if(t.id==='spSave')saveStep(false);else if(t.id==='spClear')saveStep(true)});
+document.addEventListener('keydown',ev=>{if(!SP)return;if(ev.key==='Enter'){ev.preventDefault();saveStep(false)}else if(ev.key==='Escape'){closeStep()}});
+document.addEventListener('mousedown',ev=>{if(SP&&!ev.target.closest('#sp')&&!ev.target.closest('button.st'))closeStep()});
 $('#thead').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;if(S.ui.sort===k)S.ui.dir*=-1;else{S.ui.sort=k;S.ui.dir=k==='dateReceived'?-1:1}drawTable()});
-['q','fBank','fType','fDist','fPT','fYear','fCat','fInc','fRep'].forEach(id=>$('#'+id).addEventListener('input',()=>{S.ui.limit=300;drawTable()}));
+['q','fBank','fDist','fPT','fYear','fCat','fInc','fRep'].forEach(id=>$('#'+id).addEventListener('input',()=>{S.ui.limit=300;drawTable()}));
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#drawer').classList.contains('open')&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&!e.target.closest('.seenp')){}});
 
 async function init(){
