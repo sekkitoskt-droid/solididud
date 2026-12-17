@@ -150,6 +150,16 @@ button.hl.on i:nth-child(2){background:var(--ink)}
 #hc.out{animation:hcOut .14s ease forwards}
 @keyframes hcIn{from{transform:scale(.12);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes hcOut{to{transform:scale(.12);opacity:0}}
+
+/* view-only entry */
+#formWrap input,#formWrap select,#formWrap textarea{transition:border-color .25s,background-color .25s}
+#formWrap.locked input,#formWrap.locked textarea,#formWrap.locked select{border-color:transparent;background:transparent;opacity:1;color:var(--tx);-webkit-text-fill-color:var(--tx);cursor:default}
+#formWrap.locked select{appearance:none;-webkit-appearance:none;background-image:none}
+#formWrap.locked input:focus,#formWrap.locked textarea:focus{outline:none}
+#formWrap.locked #fBtns,#formWrap.locked #chips,#formWrap.locked #addLine,#formWrap.locked #addLine2,#formWrap.locked #addComp,#formWrap.locked #stepHelp{display:none!important}
+#formWrap.locked ::placeholder{color:transparent}
+#formWrap.locked button:disabled{opacity:1}
+button.hl.pl{width:auto;min-width:26px;padding:0 7px;font-size:11px;color:var(--mu);justify-content:center;margin-left:6px;font-weight:600}
 </style>
 </head>
 <body>
@@ -350,7 +360,7 @@ function drawTable(){
   const jd=`<td>${esc(e.refNo||'')}</td><td data-tip="${fmtLongWd(e.dateReceived)}">${fmtDay(e.dateReceived)}</td>${S.ui.page==='PAR'?`<td>${esc(e.ourRef)}</td>`:''}`;
   const common=`<td>${esc(e.bank)}</td><td class="f" data-full="${esc(e.project)}"><b>${esc(e.project)}</b>${db?`<div class="rn">${esc(db)}</div>`:''}</td><td class="f" data-full="${esc(e.developer||'')}">${esc(e.developer||'')}</td><td class="f" data-full="${esc(locOf(e))}">${esc(locOf(e))}</td>`;
   if(S.ui.page==='PAR'){const tn=turnover(e);html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}${TICKS.map((k,i)=>{const dt=e.stepDates&&e.stepDates[k],on=e.ticks&&e.ticks[k];return`<td class="c"><button type="button" class="st${on?' on':''}" data-st="${k}" data-id="${e.id}" aria-label="${STEPN[i]}"${dt?` data-tip="${fmtLong(dt)}"`:''}>${on?TICKSVG:''}</button></td>`}).join('')}<td class="tn${tn&&!tn.done?' open':''}"${tn?` data-tip="${esc(turnTxt(e))}"`:''}>${tn?tn.pct+'%':''}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`;continue}
-  html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}<td>${esc(e.category||'')}</td><td>${col(g=>g.t)}</td><td class="c">${col(g=>g.sf.length?rng(g.sf):'')}</td><td class="c">${col(g=>g.psf.length?rng(g.psf):'')}</td><td class="c">${hlList(e).length?`<button type="button" class="hl" data-id="${e.id}" data-tip="${esc(hlList(e).join(', '))}" aria-label="Highlights"><i></i><i></i><i></i></button>`:''}</td><td class="c${complete(e)?' ok6':''}">${statusTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`}
+  html+=`<tr class="row${db?' rep':''}" data-id="${e.id}">${jd}${common}<td>${esc(e.category||'')}</td><td>${tg.length?esc(tg[0].t):''}${tg.length>1?`<button type="button" class="hl pl" data-kind="types" data-id="${e.id}" data-tip="${tg.length-1} more type${tg.length>2?'s':''}" aria-label="More types">+${tg.length-1}</button>`:''}</td><td class="c">${tg.length&&tg[0].sf.length?rng(tg[0].sf):''}</td><td class="c">${tg.length&&tg[0].psf.length?rng(tg[0].psf):''}</td><td class="c">${hlList(e).length?`<button type="button" class="hl" data-id="${e.id}" data-tip="${esc(hlList(e).join(', '))}" aria-label="Highlights"><i></i><i></i><i></i></button>`:''}</td><td class="c${complete(e)?' ok6':''}">${statusTxt(e)}${e.dirty?' <span title="not synced yet" style="color:var(--am)">●</span>':''}</td></tr>`}
  closeHc(true);$('#tbody').innerHTML=html;markTrunc();
  const total=list.filter(e=>!S.ui.collapsed[e.dateReceived.slice(0,7)]).length;
  $('#more').innerHTML=total>shown?`<button id="moreBtn">Show more (${total-shown})</button>`:'';
@@ -408,7 +418,7 @@ function copyFrom(id,intoOpenForm){
  const lines=linesOf(e).map(l=>({...l,id:uuid(),sp:null,spTo:null,iv:null}));
  if(intoOpenForm&&$('#drawer').classList.contains('open')){setForm(data,lines);refreshSeen();warnings()}else{openForm(null,{...data,_lines:lines})}
  closeSeen()}
-document.addEventListener('click',ev=>{const o=ev.target.closest('[data-open]');if(o){const e=S.entries.find(x=>x.id===o.dataset.open);closeSeen();if(e){S.ui.page=isPAR(e)?'PAR':'EF';drawTable();openForm(e)}return}const b=ev.target.closest('[data-copy]');if(b)copyFrom(b.dataset.copy,true);const u=ev.target.closest('[data-reuse]');if(u)reuseFrom(u.dataset.reuse)});
+document.addEventListener('click',ev=>{const o=ev.target.closest('[data-open]');if(o){const e=S.entries.find(x=>x.id===o.dataset.open);setOrg(o);closeSeen();if(e){S.ui.page=isPAR(e)?'PAR':'EF';drawTable();openForm(e)}return}const b=ev.target.closest('[data-copy]');if(b)copyFrom(b.dataset.copy,true);const u=ev.target.closest('[data-reuse]');if(u)reuseFrom(u.dataset.reuse)});
 function refreshSeen(){const f=$('#f_project');if(!f)return;const r=seenSearch(f.value,$('#f_district').value,F.id,$('#f_developer').value);$('#seenForm').innerHTML=(f.value.trim()||$('#f_district').value.trim()||$('#f_locationDetail').value.trim()||$('#f_developer').value.trim())?seenHTML(r,true,areaBox($('#f_district').value,mukimOf($('#f_locationDetail').value),F.id)):'<div class="mu" style="margin-top:8px">Type a project or district.</div>'}
 let seenTimer;
 function jobMatches(v){const q=toks(v);if(!q.length)return[];return live().filter(e=>{const h=hayOf(e);return q.every(t=>h.s.includes(t)||h.t.some(x=>tm(t,x)))}).sort((a,b)=>b.dateReceived.localeCompare(a.dateReceived)).slice(0,8)}
@@ -449,7 +459,7 @@ function calcLine(d){const g=f=>num(d.querySelector('[data-f='+f+']').value);
 function anyLanded(){const ch=$('#cpsfH');if(ch)ch.textContent=[...document.querySelectorAll('#qls [data-landed]')].some(c=>c.checked)?'Land psf':'psf (BUA)';const w=$('#qlWrap');if(w)w.classList.toggle('any-landed',[...document.querySelectorAll('#qls [data-landed]')].some(c=>c.checked))}
 function addLine(){const last=$('#qls').lastElementChild;const type=last?last.querySelector('[data-f=propertyType]').value:'';const row=qlRow({propertyType:type,landed:last?last.querySelector('[data-landed]').checked:false});$('#qls').appendChild(row);anyLanded();const f=row.querySelector('[data-f=position]');f.focus();row.scrollIntoView({block:'nearest'});draftSave()}
 function formHTML(){return `<form id="form" autocomplete="off">
- <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b id="fTitle" style="font-size:16px"></b><span class="mu">Enter saves · Esc cancels</span></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b id="fTitle" style="font-size:16px"></b><span style="display:flex;align-items:center;gap:12px"><span class="mu" id="fHint">Enter saves · Esc cancels</span><button type="button" class="ib" id="editBtn" title="Edit" aria-label="Edit" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button></span></div>
  <div class="g">
   <div class="c2"><label>Date</label><input type="date" id="f_dateReceived" required></div>
   <div class="c2"><label>Type</label><select id="f_jobType"><option>EF</option><option>PAR</option></select></div>
@@ -474,7 +484,7 @@ function formHTML(){return `<form id="form" autocomplete="off">
  </div>
  <div class="ticks" id="tkEF"><label><input type="checkbox" id="t_done">done</label></div>
  <div id="warns"></div>
- <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pri" type="submit">Save</button><button type="button" id="saveAdd">Save and add another</button><button type="button" id="cancelBtn">Cancel</button><span class="grow"></span><button type="button" class="danger" id="delBtn">Delete</button></div>
+ <div id="fBtns" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pri" type="submit">Save</button><button type="button" id="saveAdd">Save and add another</button><button type="button" id="cancelBtn">Cancel</button><span class="grow"></span><button type="button" class="danger" id="delBtn">Delete</button></div>
  </form>`}
 const FIELDS=['dateReceived','jobType','ourRef','bank','project','developer','district','locationDetail','category','specialHighlights','mf','remarks','notes'];
 function setForm(d,lines){FIELDS.forEach(k=>{if(d[k]!==undefined&&d[k]!==null)$('#f_'+k).value=d[k]});
@@ -500,6 +510,29 @@ function warnings(){const w=[],{d,lines}=collect();
  lines.forEach(l=>{const a=pool.get(norm(l.propertyType));if(a&&a.length>=5&&l.psf!=null){const m=median(a);if(l.psf>m*2)w.push(`psf ${fmtNum(l.psf)} looks high for ${l.propertyType} (usually ~${fmtNum(m)}).`);else if(l.psf<m*0.5)w.push(`psf ${fmtNum(l.psf)} looks low for ${l.propertyType} (usually ~${fmtNum(m)}).`)}});
  $('#warns').innerHTML=w.map(x=>`<div class="warn">${esc(x)}</div>`).join('')+($('#dupWarn')?$('#dupWarn').outerHTML:'')}
 function draftSave(){if(!$('#drawer').classList.contains('open'))return;const{d,lines}=collect();metaSet('draft',{id:F.id,isNew:F.isNew,created:F.created,d,lines}).catch(()=>{})}
+const MOT=()=>document.documentElement.dataset.motion==='reduce';
+const OVP={drawer:'.dr',settings:'.st',modal:'.mod'},OVO={};
+let ORG=null;const setOrg=el=>{const r=el.getBoundingClientRect();ORG={top:r.top,left:r.left,right:r.right,bottom:r.bottom,width:r.width,height:r.height}},takeOrg=()=>{const r=ORG;ORG=null;return r};
+const insetOf=(pn,r)=>{const p=pn.getBoundingClientRect();return `inset(${r.top-p.top}px ${p.right-r.right}px ${p.bottom-r.bottom}px ${r.left-p.left}px round ${Math.min(r.height,r.width)/2}px)`};
+function showOv(id,rect){const ov=$('#'+id),pn=ov.querySelector(OVP[id]);if(OVO[id]&&OVO[id].anims)OVO[id].anims.forEach(a=>a.cancel());ov.classList.add('open');const o=OVO[id]={rect,anims:[]};if(MOT())return;
+ const ease='cubic-bezier(.2,.8,.2,1)';
+ o.anims.push(ov.animate([{backgroundColor:'rgba(0,0,0,0)'},{backgroundColor:'rgba(0,0,0,.4)'}],{duration:300,easing:'ease-out'}));
+ if(rect&&rect.width)o.anims.push(pn.animate([{clipPath:insetOf(pn,rect),opacity:.55},{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:420,easing:ease}));
+ else o.anims.push(pn.animate([{opacity:0,transform:'translateY(14px) scale(.98)'},{opacity:1,transform:'none'}],{duration:260,easing:ease}))}
+function hideOv(id,done){const ov=$('#'+id);if(!ov.classList.contains('open'))return;const o=OVO[id]||(OVO[id]={rect:null,anims:[]});if(o.closing)return;const pn=ov.querySelector(OVP[id]);
+ const fin=()=>{ov.classList.remove('open');(o.anims||[]).forEach(a=>a.cancel());OVO[id]=null;done&&done()};
+ if(MOT()){fin();return}
+ o.closing=true;(o.anims||[]).forEach(a=>a.cancel());
+ const b=ov.animate([{backgroundColor:'rgba(0,0,0,.4)'},{backgroundColor:'rgba(0,0,0,0)'}],{duration:260,fill:'forwards'});
+ const rect=o.rect;let a;
+ if(rect&&rect.width)a=pn.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{clipPath:insetOf(pn,rect),opacity:.5}],{duration:320,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+ else a=pn.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(10px) scale(.98)'}],{duration:200,fill:'forwards'});
+ o.anims=[a,b];a.onfinish=fin}
+function applyLock(l){F.locked=l;const w=$('#formWrap');w.classList.toggle('locked',l);
+ w.querySelectorAll('#form input,#form textarea').forEach(i=>{if(i.type==='checkbox'||i.type==='radio')i.disabled=l;else i.readOnly=l});
+ w.querySelectorAll('#form select,#form button').forEach(b=>{if(b.id!=='editBtn')b.disabled=l});
+ $('#editBtn').style.display=l?'':'none';$('#fHint').textContent=l?'Esc closes':'Enter saves · Esc cancels';
+ if(!F.isNew)$('#fTitle').textContent=(l?'Entry':'Edit entry')+(F.refNo?' · '+F.refNo:'')}
 function openForm(e,prefill,draft){
  $('#formWrap').innerHTML=formHTML();
  F.isNew=!e;F.id=e?e.id:uuid();F.dupOk=false;F.created=e?e.createdAt:null;
@@ -508,9 +541,9 @@ function openForm(e,prefill,draft){
  setForm({...base,...(prefill||{})},e?linesOf(e):(prefill&&prefill._lines)||[]);
  if(draft){setForm(draft.d,draft.lines)}
  if(!$('#qls').children.length&&F.isNew)$('#qls').appendChild(qlRow());anyLanded();
- $('#drawer').classList.add('open');refreshSeen();warnings();
- setTimeout(()=>$('#f_project').focus(),30)}
-function closeForm(){$('#drawer').classList.remove('open');metaDel('draft').catch(()=>{})}
+ F.refNo=e?e.refNo:'';applyLock(!!e&&!draft&&!prefill);showOv('drawer',takeOrg());refreshSeen();warnings();
+ setTimeout(()=>{if(!F.locked)$('#f_project').focus()},30)}
+function closeForm(){hideOv('drawer');metaDel('draft').catch(()=>{})}
 $('#formWrap').addEventListener('input',e=>{const t=e.target;if(t.closest('.ql'))calcLine(t.closest('.ql'));if(t.closest('.crow'))calcComp(t.closest('.crow'));if(t.id==='f_jobType')showTicks();
  if(t.id==='f_dateReceived'){const r=$('#d_received');if(r)r.value=t.value}
  if(t.id==='d_received'){const f=$('#f_dateReceived');f.value=t.value;f.dispatchEvent(new Event('input',{bubbles:true}))}
@@ -529,11 +562,12 @@ $('#formWrap').addEventListener('click',ev=>{const t=ev.target;
  else if(t.id==='addComp'){const row=compRow();$('#comps').appendChild(row);row.querySelector('[data-c=name]').focus();draftSave()}
  else if(t.dataset.crm!==undefined){t.closest('.crow').remove();draftSave()}
  else if(t.id==='cancelBtn')closeForm();
+ else if(t.closest&&t.closest('#editBtn'))applyLock(false);
  else if(t.id==='saveAdd')submitForm(true);
  else if(t.id==='delBtn')deleteEntry(F.id);
  else if(t.id==='dupGo'){F.dupOk=true;submitForm(F.again)}});
-$('#formWrap').addEventListener('submit',e=>{e.preventDefault();submitForm(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))$('#modal').classList.remove('open');else if($('#settings').classList.contains('open'))$('#settings').classList.remove('open');else if($('#drawer').classList.contains('open'))closeForm()}});
+$('#formWrap').addEventListener('submit',e=>{e.preventDefault();if(F.locked)return;submitForm(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))hideOv('modal');else if($('#settings').classList.contains('open'))hideOv('settings');else if($('#drawer').classList.contains('open'))closeForm()}});
 function checkNeg(d,lines){const bad=[];(d.comps||[]).forEach(c=>['price','size','psf'].forEach(k=>{if(c[k]!=null&&c[k]<0)bad.push(k)}));lines.forEach(l=>['units','land','landTo','sf','sfTo','sp','spTo','bc','psf','psfTo','iv'].forEach(k=>{if(l[k]!=null&&l[k]<0)bad.push(k)}));return bad}
 async function submitForm(again){
  const{d,lines}=collect();d.project=d.project.trim();
@@ -547,7 +581,7 @@ async function submitForm(again){
  e.refNo=(old&&old.jobType===e.jobType&&NOP.test(old.refNo||''))?old.refNo:nextNo(e.jobType);
  await commit(e,lines);
  S.set.lastJobType=e.jobType;S.set.lastBank=e.bank;await saveSet();
- await metaDel('draft');$('#drawer').classList.remove('open');drawTable();toast('Saved');
+ await metaDel('draft');hideOv('drawer');drawTable();toast('Saved');
  if(again)openForm(null);
  scheduleSync(2000)}
 async function commit(e,lines){await writeEntry(e,lines);const i=S.entries.findIndex(x=>x.id===e.id);if(i<0)S.entries.push(e);else S.entries[i]=e;
@@ -592,9 +626,9 @@ function previewImport(data,title,onGo){
  data.entries.forEach(e=>{const l=S.entries.find(x=>x.id===e.id);if(!l){plan.add.push(e);if(live().some(x=>norm(x.project)===norm(e.project)&&x.bank===e.bank&&x.jobType===e.jobType&&x.dateReceived===e.dateReceived))plan.dup++}
   else if((e.updatedAt||'')>l.updatedAt)plan.chg.push(e);else plan.skip++});
  $('#modBody').innerHTML=`<h3 style="margin-top:0">${title||'Import preview'}</h3><p>New: <b>${plan.add.length}</b><br>Changed (newer than yours): <b>${plan.chg.length}</b><br>Skipped (same or older): <b>${plan.skip}</b><br>Possible duplicates among new: <b>${plan.dup}</b></p><div style="display:flex;gap:8px"><button class="pri" id="impGo">Import</button><button id="impNo">Cancel</button></div>`;
- $('#modal').classList.add('open');$('#impNo').onclick=()=>$('#modal').classList.remove('open');
+ showOv('modal',null);$('#impNo').onclick=()=>hideOv('modal');
  $('#impGo').onclick=async()=>{if(onGo)await onGo();for(const e of plan.add.concat(plan.chg)){const ls=(data.lines||[]).filter(l=>l.entryId===e.id);await commit({...e,schemaVersion:SCHEMA,dirty:true},ls)}
-  $('#modal').classList.remove('open');drawTable();await ensureNumbers();toast((title?'Restored ':'Imported ')+(plan.add.length+plan.chg.length));scheduleSync(2000)}}
+  hideOv('modal');drawTable();await ensureNumbers();toast((title?'Restored ':'Imported ')+(plan.add.length+plan.chg.length));scheduleSync(2000)}}
 
 /* ---------- settings ---------- */
 let persisted=null;
@@ -611,11 +645,11 @@ function openSettings(){const s=S.set;
  <h3>Amber tag after (months)</h3><input type="number" min="1" id="age" value="${s.ageMonths}" style="width:100px">
  <h3>Google Sheet sync</h3>
  ${s.sheetId?`<div class="r"><a href="https://docs.google.com/spreadsheets/d/${esc(s.sheetId)}" target="_blank" rel="noopener">Open the Google Sheet</a></div><div class="r"><button id="syncNow">Sync now</button><button id="rest">Restore from Sheet</button><button id="disc">Disconnect</button></div>`:`<label>OAuth Client ID</label><input id="cid" value="${esc(s.clientId)}"><div class="r" style="margin-top:8px"><button class="pri" id="conn">Connect Google Sheet</button></div><div class="r"><input id="rlink" placeholder="Sheet link" style="flex:1"><button id="rest">Restore from Sheet</button></div>`}`;
- $('#settings').classList.add('open');
+ showOv('settings',takeOrg());
  $('#redm').checked=document.documentElement.dataset.motion==='reduce';$('#redm').onchange=async e=>{const m=e.target.checked?'reduce':'full';document.documentElement.dataset.motion=m;try{localStorage.setItem('sd_motion',m)}catch(x){}S.set.motion=m;await saveSet()};
  $('#hld').value=S.set.hlDir==='up'?'up':'down';$('#hld').onchange=async e=>{S.set.hlDir=e.target.value;await saveSet()};
  $('#dark').checked=document.documentElement.dataset.theme==='dark';$('#dark').onchange=async e=>{const t=e.target.checked?'dark':'light';applyTheme(t);S.set.theme=t;await saveSet()};
- $('#stClose').onclick=()=>$('#settings').classList.remove('open');
+ $('#stClose').onclick=()=>hideOv('settings');
  $('#exJ').onclick=exportJSON;$('#exC').onclick=exportCSV;
  $('#imp').onchange=e=>{if(e.target.files[0]){importFile(e.target.files[0]);e.target.value=''}};
  $('#hol').onchange=async e=>{S.set.holidays=e.target.value.split('\n').map(x=>x.trim()).filter(x=>/^\d{4}-\d\d-\d\d/.test(x));await saveSet();drawTable();toast('Holidays saved')};
@@ -758,19 +792,19 @@ window.addEventListener('offline',()=>renderSync());
 setInterval(()=>{if(connected()&&(pendingN()||SYNC.err))runSync(false)},5*60*1000);
 
 /* ---------- wiring ---------- */
-$('#newBtn').onclick=()=>openForm(null);
+$('#newBtn').onclick=()=>{setOrg($('#newBtn'));openForm(null)};
 let fTimer;$('#fBtn').onclick=()=>{const w=$('#fWrap');clearTimeout(fTimer);const tb=w.parentElement;if(w.classList.contains('open')){w.classList.remove('wrap','open');tb.classList.remove('wrapok')}else{w.classList.add('open');fTimer=setTimeout(()=>{if(w.classList.contains('open')){w.classList.add('wrap');tb.classList.add('wrapok')}},550)}};
-$('#fClear').onclick=()=>{['#fBank','#fCat','#fDist','#fPT','#fYear'].forEach(i=>$(i).value='');$('#fInc').checked=false;$('#fRep').checked=false;S.ui.limit=300;drawTable()};$('#tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S.ui.page=b.dataset.p;S.ui.sort='dateReceived';S.ui.dir=-1;S.ui.limit=300;drawTable()};$('#setBtn').onclick=openSettings;
+$('#fClear').onclick=()=>{['#fBank','#fCat','#fDist','#fPT','#fYear'].forEach(i=>$(i).value='');$('#fInc').checked=false;$('#fRep').checked=false;S.ui.limit=300;drawTable()};$('#tabs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;S.ui.page=b.dataset.p;S.ui.sort='dateReceived';S.ui.dir=-1;S.ui.limit=300;drawTable()};$('#setBtn').onclick=()=>{setOrg($('#setBtn'));openSettings()};
 $('#tbody').addEventListener('click',e=>{const m=e.target.closest('tr.mh');if(m){S.ui.collapsed[m.dataset.m]=!S.ui.collapsed[m.dataset.m];drawTable();return}
  const hb=e.target.closest('button.hl');if(hb){openHc(hb);return}
  const sb=e.target.closest('button.st');if(sb){openStep(sb);return}
- const r=e.target.closest('tr.row');if(r)openForm(S.entries.find(x=>x.id===r.dataset.id))});
+ const r=e.target.closest('tr.row');if(r){setOrg(r);openForm(S.entries.find(x=>x.id===r.dataset.id))}});
 document.addEventListener('mouseover',ev=>{const b=ev.target.closest&&ev.target.closest('[data-tip]'),t=$('#tt');if(!b){t.style.display='none';return}const r=b.getBoundingClientRect();t.textContent=b.dataset.tip;t.style.display='block';const w=t.offsetWidth;t.style.left=Math.max(4,r.left+r.width/2-w/2)+'px';t.style.top=(r.bottom+6)+'px'});
 document.addEventListener('scroll',()=>{$('#tt').style.display='none'},true);
 let HC=null;
 function closeHc(now){const h=$('#hc');if(!HC)return;const b=HC;HC=null;b.classList.remove('on');if(now||document.documentElement.dataset.motion==='reduce'){h.style.display='none';return}h.classList.add('out');setTimeout(()=>{if(!HC){h.style.display='none';h.classList.remove('out')}},150)}
 function openHc(btn){if(HC===btn){closeHc();return}if(HC)closeHc(true);const e=S.entries.find(x=>x.id===btn.dataset.id);if(!e)return;const h=$('#hc');
- h.innerHTML=hlList(e).map(x=>`<div>${esc(x)}</div>`).join('');h.className='';h.style.display='block';
+ h.innerHTML=btn.dataset.kind==='types'?typeGroups(e).map(g=>`<div>${esc(g.t)} <span class="mu">· ${g.sf.length?rng(g.sf):'–'} sf · ${g.psf.length?rng(g.psf):'–'} psf</span></div>`).join(''):hlList(e).map(x=>`<div>${esc(x)}</div>`).join('');h.className='';h.style.display='block';
  const r=btn.getBoundingClientRect(),w=h.offsetWidth,ht=h.offsetHeight,cx=r.left+r.width/2;
  let dir=S.set.hlDir==='up'?'up':'down';
  if(dir==='down'&&r.bottom+ht+14>innerHeight&&r.top>ht+14)dir='up';else if(dir==='up'&&r.top-ht-14<0&&innerHeight-r.bottom>ht+14)dir='down';
