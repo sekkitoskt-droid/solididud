@@ -270,11 +270,13 @@ body.holo #home{color:#cfe3ff;transition:color .5s ease .35s}body:not(.holo) #ho
 /* original relic cube */
 .hc3{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%239fc8ff' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M50 10 85 30V70L50 90 15 70V30Z'/%3E%3Cpath d='M50 28 72 66H28Z'/%3E%3Cpath d='M50 10V28M85 30 72 66M15 30 28 66' opacity='.6'/%3E%3Ccircle cx='50' cy='52' r='3' fill='%239fc8ff'/%3E%3C/svg%3E");--patT:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%239fc8ff' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M50 8 92 80H8Z'/%3E%3Cpath d='M50 30 70 42V66L50 78 30 66V42Z'/%3E%3Cpath d='M50 8V30M92 80 70 66M8 80 30 66' opacity='.6'/%3E%3C/svg%3E");position:relative;width:var(--s);height:var(--s);perspective:calc(var(--s)*7);pointer-events:none}
 .hc3r{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(32deg)}
-.hc3.spin .hc3r{animation:hSpin 10s linear infinite}
+.hc3.spin .hc3r{animation:hSpin 50s linear infinite}
 @keyframes hSpin{from{transform:rotateX(-24deg) rotateY(0)}to{transform:rotateX(-24deg) rotateY(360deg)}}
 .hc3h{position:absolute;left:0;width:100%;height:50%;transform-style:preserve-3d}.hc3t{top:0}.hc3b{top:50%}
 .hc3 .f{position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;border:1px solid rgba(150,200,255,.55);background-color:rgba(12,22,48,.72);background-image:var(--pat);background-size:var(--s) var(--s);background-repeat:no-repeat;box-shadow:inset 0 0 calc(var(--s)*.14) rgba(110,160,255,.45);transition:border-color .5s,box-shadow .5s,background-color .5s}
-.hc3.big .f{border-width:2px}
+.hc3.big .f{border-width:1.5px}
+.hc3 .hc3t{transition:transform .55s cubic-bezier(.3,.7,.2,1)}.hc3.up .hc3t{transform:translateY(calc(var(--s)*-.55)) rotateZ(4deg)}.hc3.up .fcut{opacity:1}.hc3.up{animation:hBob 3.2s ease-in-out infinite;filter:drop-shadow(0 -6px 8px rgba(150,200,255,.55))}
+@keyframes hBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 .hc3 .fn{transform:translateZ(calc(var(--s)/2))}.hc3 .fe{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
 .hc3 .fs{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}.hc3 .fw{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
 .hc3b .fn,.hc3b .fe,.hc3b .fs,.hc3b .fw{background-position:0 calc(var(--s)/-2)}
@@ -1077,24 +1079,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#drawer').classLi
 
 /* ---------- archives (notes / guides) ---------- */
 let NOTES=[];const ARCH={open:false,closing:false,sel:null,editing:null,anim:null,q:''};
-const SEED_BODY=`Run through this for every PAR so the next one starts faster. It is a rough first draft built from Broadleaf Residences Phase 3A and Kindle Estate @ Rawang, so fix anything that's off. Lines marked (check) are guesses to confirm with Stefanie or Ain. Aim to send back to the client in about 3 working days.
+const SEED_BODY=`I run through this for every PAR so the next one starts faster. It is a rough first draft built from Broadleaf Residences Phase 3A and Kindle Estate @ Rawang, so I fix anything that's off. Lines marked (check) are guesses I still need to confirm with Stefanie or Ain. I aim to send it back to the client in about 3 working days.
 
 # Before the site visit
-Get 80 to 90% of the report drafted in the office, so the visit only fills the gaps.
+I get 80 to 90% of the report drafted in the office, so the visit only fills the gaps.
 - Read the bank's request and note the ref number, project name, phase, developer and bank
 - Note the deadline (about 3 days from the request)
 - Check the shared drive for last year's PAR or working on the same project or developer
-- If one exists, update last year's working with current prices instead of building a new one
+- If one exists, I update last year's working with current prices instead of building a new one
 - Pull the JPPH transaction data and keep the raw sheets unchanged as the appendix
 - Do the analysis on the analysis sheet only
 - Compare the developer's price with market value (developer price is usually higher)
 - Draft location, project details, developer background and market sections in Word
-- List what can only be confirmed on site (progress, condition, surroundings, unit layout)
-- Book the site visit and check who is coming (you'll have company on the first few)
-- Check the drone is charged and the weather and site allow flying (check: any permit or developer OK needed?)
+- List what I can only confirm on site (progress, condition, surroundings, unit layout)
+- Book the site visit and check who is coming (I'll have company on my first few)
+- Check my drone is charged and the weather and site allow flying (check: any permit or developer OK needed?)
 
 # On site
-Confirm what the office draft could not, and bring back the photos the report needs.
+I confirm what the office draft could not, and bring back the photos the report needs.
 - Drone shots of the whole project and its surroundings
 - Ground photos: entrance, guardhouse, roads, show unit or sample unit, facilities
 - Photos of construction progress, if still being built
@@ -1104,22 +1106,23 @@ Confirm what the office draft could not, and bring back the photos the report ne
 - Sketch a rough floor plan of the unit type and measure the main rooms
 - Check the site matches the developer's brochure and the bank's details
 - Ask the sales gallery about take-up rate, prices and rebates (check: is this part of the PAR?)
-- Before leaving, check you have a photo for every point in the draft
+- Before leaving, check I have a photo for every point in my draft
 
 ## Back in the office
-- Fill the gaps in the Word draft with what you saw
+- Fill the gaps in my Word draft with what I saw
 - Pick and label the photos for the report
 
 # Sending it for review
 Stefanie checks it, then a registered valuer signs it.
-- Read the Word draft once end to end: numbers match the analysis sheet, names and ref are right
+- Read my Word draft once end to end: numbers match the analysis sheet, names and ref are right
 - Upload all files to the PAR's shared drive folder: Word report, data (JPPH appendix and analysis sheet) and photos
 - Send one email per PAR to Stefanie
 - Subject: PAR To Check | <ref> | <project name>
 - Body: "Dear Stefanie, The RHB PAR is ready to check. Thank you." (change the bank name if it isn't RHB)
-- Make her comments into a v2 and send it back
-- Note anything new you learnt in this checklist`;
+- Turn her comments into a v2 and send it back
+- Note anything new I learnt in this checklist`;
 async function loadNotes(){NOTES=await metaGet('notes',[]);
+ if((await metaGet('seedV',1))<2){const n=NOTES.find(x=>x.title==='PAR checklist'&&!x.deleted&&x.updatedAt===x.createdAt);if(n&&(await metaGet('notesSeeded',false))){n.body=SEED_BODY;n.updatedAt=nowISO();await metaSet('notes',NOTES)}await metaSet('seedV',2)}
  if(!(await metaGet('notesSeeded',false))){const t=nowISO();NOTES.push({id:uuid(),title:'PAR checklist',body:SEED_BODY,createdAt:t,updatedAt:t,deleted:false});await metaSet('notes',NOTES);await metaSet('notesSeeded',true)}}
 function saveNotes(){metaSet('notes',NOTES).catch(()=>{});scheduleSync(2000)}
 function mergeNotes(arr){let ch=false;(arr||[]).forEach(n=>{if(!n||!n.id)return;const l=NOTES.find(x=>x.id===n.id);if(!l){NOTES.push({id:String(n.id),title:String(n.title||''),body:String(n.body||''),createdAt:n.createdAt||nowISO(),updatedAt:n.updatedAt||nowISO(),deleted:!!n.deleted});ch=true}else if((n.updatedAt||'')>(l.updatedAt||'')){Object.assign(l,{title:String(n.title||''),body:String(n.body||''),updatedAt:n.updatedAt,deleted:!!n.deleted});ch=true}});if(ch){saveNotes();if(ARCH.open)drawArch()}}
@@ -1162,7 +1165,7 @@ function starsStart(){const cv=$('#archCv'),cx=cv.getContext('2d');STAR.on=true;
 function starsStop(){STAR.on=false;cancelAnimationFrame(STAR.raf)}
 window.addEventListener('resize',()=>{if(STAR.on&&STAR.size){STAR.size()}});
 /* relic cube + projection sequence */
-const HK=.85,hd=v=>Math.round(v*HK),HS=120;
+const HK=.85,hd=v=>Math.round(v*HK),HS=56;
 function mkCube(S){const w=document.createElement('div');w.className='hc3';w.style.setProperty('--s',S+'px');
  const sd='<i class="f fn"></i><i class="f fe"></i><i class="f fs"></i><i class="f fw"></i>';
  w.innerHTML='<div class="hc3r"><div class="hc3h hc3t"><i class="f ftop"></i><i class="f fcut"></i>'+sd+'</div><div class="hc3h hc3b"><i class="f fbot"></i><i class="f fcut"></i>'+sd+'</div></div>';return w}
@@ -1171,53 +1174,53 @@ const xf=(x,y,k)=>`translate(${x}px,${y}px) scale(${k})`;
 function stageClean(){['hstage','hveil','hbeam','hglow'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
 function seqKill(){(ARCH.timers||[]).forEach(clearTimeout);ARCH.timers=[];(ARCH.list||[]).forEach(x=>{try{x.cancel()}catch(e){}});ARCH.list=[]}
 function archFinish(){const a=$('#arch');seqKill();a.classList.remove('open');a.getAnimations({subtree:true}).forEach(x=>x.cancel());a.querySelectorAll('.hscan').forEach(x=>x.remove());a.setAttribute('aria-hidden','true');
- document.body.classList.remove('holo');$('#holo').classList.remove('on','fly');MINI.classList.remove('lit');starsStop();stageClean();ARCH.open=false;ARCH.busy=false;ARCH.closing=false;ARCH.anim=null}
+ document.body.classList.remove('holo');$('#holo').classList.remove('on','fly');MINI.classList.remove('lit','up');starsStop();stageClean();ARCH.open=false;ARCH.busy=false;ARCH.closing=false;ARCH.anim=null}
 function skipArch(){if(!ARCH.busy)return;(ARCH.timers||[]).forEach(clearTimeout);ARCH.timers=[];(ARCH.list||[]).forEach(x=>{try{x.finish()}catch(e){}})}
 function seqRun(kind){const a=$('#arch'),h=$('#holo'),opening=kind==='open';ARCH.busy=true;seqKill();
- const bR=h.getBoundingClientRect(),bx=bR.left+bR.width/2,by=bR.top+bR.height/2,cx=innerWidth/2,cy=innerHeight/2,k0=26/HS,H=HS/2;
+ const bR=h.getBoundingClientRect(),bx=bR.left+bR.width/2,by=bR.top+bR.height/2,H=HS/2,k0=26/HS,UP=82,cx=bx,cy=by-UP;
+ const R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+40;
  h.classList.add('fly');
  const mk=(tag,id)=>{const e=document.createElement(tag);e.id=id;document.body.appendChild(e);return e};
- const veil=mk('div','hveil'),beam=mk('div','hbeam'),glow=mk('div','hglow'),st=mk('div','hstage');
+ const beam=mk('div','hbeam'),glow=mk('div','hglow'),st=mk('div','hstage');
  st.style.width=st.style.height=HS+'px';const c=mkCube(HS);c.classList.add('big');st.appendChild(c);
  const rot=c.querySelector('.hc3r'),lid=c.querySelector('.hc3t');
- Object.assign(beam.style,{left:(cx-50)+'px',width:'100px',bottom:(innerHeight-cy)+'px',height:(cy+30)+'px'});Object.assign(glow.style,{left:(cx-220)+'px',top:(cy-220)+'px'});
+ Object.assign(beam.style,{left:(cx-18)+'px',width:'36px',bottom:(innerHeight-cy+H*.3)+'px',height:'70px'});Object.assign(glow.style,{left:(cx-90)+'px',top:(cy-90)+'px',width:'180px',height:'180px'});
  const scan=document.createElement('div');scan.className='hscan';a.appendChild(scan);
  const L=ARCH.list=[],an=(el,kf,o)=>{const x=el.animate(kf,o);L.push(x);return x},T=ARCH.timers=[],at=(ms,fn)=>T.push(setTimeout(fn,ms));
- const to=(ms,kfs)=>kfs;
+ const up=-HS*.62,clipAt=r=>`circle(${r}px at ${cx}px ${cy}px)`;
  if(opening){
-  const D=hd(2500);
-  an(veil,[{opacity:0},{opacity:1}],{duration:hd(500),fill:'forwards'});an(veil,[{opacity:1},{opacity:0}],{duration:hd(350),delay:hd(2000),fill:'forwards'});
-  an(st,[{transform:xf(bx-H,by-H,k0),easing:'cubic-bezier(.25,.8,.2,1)',offset:0},{transform:xf(cx-H,cy-H,1),offset:.28},{transform:xf(cx-H,cy-H,1),easing:'cubic-bezier(.4,0,.2,1)',offset:.72},{transform:xf(bx-H,by-H,k0),offset:1}],{duration:D,fill:'forwards'});
-  an(rot,[{transform:'rotateX(-24deg) rotateY(0deg)'},{transform:'rotateX(-24deg) rotateY(720deg)'}],{duration:D,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'});
-  at(hd(650),()=>c.classList.add('lit'));at(hd(800),()=>c.classList.add('opened'));at(hd(1850),()=>c.classList.remove('opened'));
-  an(lid,[{transform:'translateY(0) rotateZ(0)'},{transform:`translateY(${-HS*.62}px) rotateZ(5deg)`,offset:.35},{transform:`translateY(${-HS*.62}px) rotateZ(5deg)`,offset:.75},{transform:'translateY(0) rotateZ(0)'}],{duration:hd(1100),delay:hd(800),easing:'ease-in-out',fill:'both'});
-  an(beam,[{transform:'scaleY(0)',opacity:0},{transform:'scaleY(1)',opacity:1,offset:.25},{transform:'scaleY(1)',opacity:.85,offset:.7},{transform:'scaleY(1)',opacity:0}],{duration:hd(1150),delay:hd(850),fill:'both'});
-  an(glow,[{opacity:0},{opacity:1,offset:.4},{opacity:0}],{duration:hd(1500),delay:hd(700),fill:'both'});
-  an(a,[{clipPath:'inset(50% 49.85% 50% 49.85%)',offset:0},{clipPath:'inset(0% 49.85% 0% 49.85%)',offset:.32},{clipPath:'inset(0% 0% 0% 0%)',offset:1}],{duration:hd(950),delay:hd(1150),easing:'cubic-bezier(.3,.7,.2,1)',fill:'backwards'});
-  an(a.querySelector('.aw'),[{opacity:0},{opacity:0,offset:.01},{opacity:1,offset:.25},{opacity:.35,offset:.4},{opacity:.95,offset:.55},{opacity:.5,offset:.7},{opacity:1}],{duration:hd(650),delay:hd(1650),fill:'backwards'});
-  an(scan,[{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:hd(1400),delay:hd(1150),fill:'both'});
-  at(hd(1150),()=>{document.body.classList.add('holo');starsStart()});
+  const D=hd(2300);
+  an(st,[{transform:xf(bx-H,by-H,k0),easing:'cubic-bezier(.25,.8,.2,1)',offset:0},{transform:xf(cx-H,cy-H,1),offset:.3},{transform:xf(cx-H,cy-H,1),easing:'cubic-bezier(.4,0,.2,1)',offset:.72},{transform:xf(bx-H,by-H,k0),offset:1}],{duration:D,fill:'forwards'});
+  an(rot,[{transform:'rotateX(-24deg) rotateY(0deg)'},{transform:'rotateX(-24deg) rotateY(90deg)'}],{duration:D,easing:'ease-in-out',fill:'forwards'});
+  at(hd(600),()=>c.classList.add('lit'));at(hd(750),()=>c.classList.add('opened'));
+  an(lid,[{transform:'translateY(0) rotateZ(0)'},{transform:`translateY(${up}px) rotateZ(5deg)`,offset:.3},{transform:`translateY(${up}px) rotateZ(5deg)`,offset:1}],{duration:hd(1450),delay:hd(750),easing:'ease-in-out',fill:'both'});
+  an(beam,[{transform:'scaleY(0)',opacity:0},{transform:'scaleY(1)',opacity:1,offset:.25},{transform:'scaleY(1)',opacity:.8,offset:.7},{transform:'scaleY(1)',opacity:0}],{duration:hd(1000),delay:hd(800),fill:'both'});
+  an(glow,[{opacity:0},{opacity:1,offset:.4},{opacity:.5,offset:.8},{opacity:0}],{duration:hd(1500),delay:hd(650),fill:'both'});
+  an(a,[{clipPath:clipAt(0),offset:0},{clipPath:clipAt(R),offset:1}],{duration:hd(1000),delay:hd(1100),easing:'cubic-bezier(.3,.7,.2,1)',fill:'backwards'});
+  an(a.querySelector('.aw'),[{opacity:0},{opacity:0,offset:.01},{opacity:1,offset:.25},{opacity:.35,offset:.4},{opacity:.95,offset:.55},{opacity:.5,offset:.7},{opacity:1}],{duration:hd(650),delay:hd(1500),fill:'backwards'});
+  an(scan,[{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:hd(1400),delay:hd(1100),fill:'both'});
+  at(hd(1100),()=>{document.body.classList.add('holo');starsStart()});
  }else{
   const D=hd(1700);
-  an(veil,[{opacity:0},{opacity:1}],{duration:hd(350),fill:'forwards'});an(veil,[{opacity:1},{opacity:0}],{duration:hd(400),delay:hd(1250),fill:'forwards'});
-  an(st,[{transform:xf(bx-H,by-H,k0),easing:'cubic-bezier(.25,.8,.2,1)',offset:0},{transform:xf(cx-H,cy-H,1),offset:.22},{transform:xf(cx-H,cy-H,1),easing:'cubic-bezier(.4,0,.2,1)',offset:.8},{transform:xf(bx-H,by-H,k0),offset:1}],{duration:D,fill:'forwards'});
-  an(rot,[{transform:'rotateX(-24deg) rotateY(0deg)'},{transform:'rotateX(-24deg) rotateY(540deg)'}],{duration:D,fill:'forwards'});
-  at(hd(250),()=>c.classList.add('lit'));at(hd(380),()=>c.classList.add('opened'));at(hd(1350),()=>c.classList.remove('opened'));
-  an(lid,[{transform:'translateY(0) rotateZ(0)'},{transform:`translateY(${-HS*.62}px) rotateZ(5deg)`,offset:.3},{transform:`translateY(${-HS*.62}px) rotateZ(5deg)`,offset:.65},{transform:'translateY(0) rotateZ(0)'}],{duration:hd(1000),delay:hd(380),easing:'ease-in-out',fill:'both'});
-  an(glow,[{opacity:0},{opacity:1,offset:.4},{opacity:0}],{duration:hd(1000),delay:hd(350),fill:'both'});
-  an(scan,[{opacity:0},{opacity:1}],{duration:hd(300),delay:hd(250),fill:'both'});
-  an(a.querySelector('.aw'),[{opacity:1},{opacity:.3,offset:.25},{opacity:.9,offset:.45},{opacity:.15,offset:.7},{opacity:0}],{duration:hd(500),delay:hd(300),fill:'forwards'});
-  an(a,[{clipPath:'inset(0% 0% 0% 0%)',offset:0},{clipPath:'inset(0% 49.85% 0% 49.85%)',offset:.55},{clipPath:'inset(50% 49.85% 50% 49.85%)',offset:1}],{duration:hd(800),delay:hd(300),easing:'cubic-bezier(.6,0,.7,.4)',fill:'forwards'});
+  c.classList.add('lit','opened');
+  an(st,[{transform:xf(bx-H,by-H,k0),easing:'cubic-bezier(.25,.8,.2,1)',offset:0},{transform:xf(cx-H,cy-H,1),offset:.25},{transform:xf(cx-H,cy-H,1),easing:'cubic-bezier(.4,0,.2,1)',offset:.75},{transform:xf(bx-H,by-H,k0),offset:1}],{duration:D,fill:'forwards'});
+  an(rot,[{transform:'rotateX(-24deg) rotateY(0deg)'},{transform:'rotateX(-24deg) rotateY(-90deg)'}],{duration:D,easing:'ease-in-out',fill:'forwards'});
+  an(lid,[{transform:`translateY(${up}px) rotateZ(5deg)`},{transform:`translateY(${up}px) rotateZ(5deg)`,offset:.55},{transform:'translateY(0) rotateZ(0)'}],{duration:hd(1100),delay:hd(250),easing:'ease-in-out',fill:'both'});
+  at(hd(1300),()=>c.classList.remove('opened'));
+  an(glow,[{opacity:0},{opacity:1,offset:.4},{opacity:0}],{duration:hd(1100),delay:hd(250),fill:'both'});
+  an(scan,[{opacity:0},{opacity:1}],{duration:hd(300),delay:hd(200),fill:'both'});
+  an(a.querySelector('.aw'),[{opacity:1},{opacity:.3,offset:.25},{opacity:.9,offset:.45},{opacity:.15,offset:.7},{opacity:0}],{duration:hd(500),delay:hd(250),fill:'forwards'});
+  an(a,[{clipPath:clipAt(R)},{clipPath:clipAt(0)}],{duration:hd(900),delay:hd(250),easing:'cubic-bezier(.6,0,.7,.4)',fill:'forwards'});
   at(hd(1000),()=>{document.body.classList.remove('holo');starsStop()});
  }
  const done=()=>{if(!ARCH.busy||ARCH.list!==L)return;
-  if(opening){seqKill();a.getAnimations({subtree:true}).forEach(x=>x.cancel());scan.remove();stageClean();document.body.classList.add('holo');if(!STAR.on)starsStart();h.classList.remove('fly');h.classList.add('on');MINI.classList.add('lit');ARCH.busy=false}
+  if(opening){seqKill();a.getAnimations({subtree:true}).forEach(x=>x.cancel());scan.remove();stageClean();document.body.classList.add('holo');if(!STAR.on)starsStart();h.classList.remove('fly');h.classList.add('on');MINI.classList.add('lit','up');ARCH.busy=false}
   else archFinish()};
  Promise.all(L.map(x=>x.finished)).then(done).catch(()=>{})}
 function openArch(){if(ARCH.busy){skipArch();return}if(ARCH.open){closeArch();return}
  const a=$('#arch'),h=$('#holo');a.getAnimations({subtree:true}).forEach(x=>x.cancel());
  ARCH.open=true;a.classList.add('open');a.setAttribute('aria-hidden','false');if(HC)closeHc(true);drawArch();
- if(MOT()){document.body.classList.add('holo');h.classList.add('on');MINI.classList.add('lit');starsStart();return}
+ if(MOT()){document.body.classList.add('holo');h.classList.add('on');MINI.classList.add('lit','up');starsStart();return}
  seqRun('open')}
 function closeArch(instant){if(!ARCH.open)return;if(instant||MOT()){archFinish();return}if(ARCH.busy){skipArch();return}seqRun('close')}
 $('#holo').addEventListener('click',openArch);
