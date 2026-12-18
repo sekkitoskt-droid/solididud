@@ -266,6 +266,30 @@ body.holo #home{color:#cfe3ff;transition:color .5s ease .35s}body:not(.holo) #ho
 .ae .acts{display:flex;gap:10px;margin-top:16px}
 @media(max-width:820px){.aw{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:64px 14px 14px}.ar{padding:22px 20px}}
 :root[data-motion=reduce] #holo{animation:none}
+
+/* original relic cube */
+.hc3{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%239fc8ff' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M50 10 85 30V70L50 90 15 70V30Z'/%3E%3Cpath d='M50 28 72 66H28Z'/%3E%3Cpath d='M50 10V28M85 30 72 66M15 30 28 66' opacity='.6'/%3E%3Ccircle cx='50' cy='52' r='3' fill='%239fc8ff'/%3E%3C/svg%3E");--patT:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%239fc8ff' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M50 8 92 80H8Z'/%3E%3Cpath d='M50 30 70 42V66L50 78 30 66V42Z'/%3E%3Cpath d='M50 8V30M92 80 70 66M8 80 30 66' opacity='.6'/%3E%3C/svg%3E");position:relative;width:var(--s);height:var(--s);perspective:calc(var(--s)*7);pointer-events:none}
+.hc3r{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(32deg)}
+.hc3.spin .hc3r{animation:hSpin 10s linear infinite}
+@keyframes hSpin{from{transform:rotateX(-24deg) rotateY(0)}to{transform:rotateX(-24deg) rotateY(360deg)}}
+.hc3h{position:absolute;left:0;width:100%;height:50%;transform-style:preserve-3d}.hc3t{top:0}.hc3b{top:50%}
+.hc3 .f{position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;border:1px solid rgba(150,200,255,.55);background-color:rgba(12,22,48,.72);background-image:var(--pat);background-size:var(--s) var(--s);background-repeat:no-repeat;box-shadow:inset 0 0 calc(var(--s)*.14) rgba(110,160,255,.45);transition:border-color .5s,box-shadow .5s,background-color .5s}
+.hc3.big .f{border-width:2px}
+.hc3 .fn{transform:translateZ(calc(var(--s)/2))}.hc3 .fe{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.hc3 .fs{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}.hc3 .fw{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.hc3b .fn,.hc3b .fe,.hc3b .fs,.hc3b .fw{background-position:0 calc(var(--s)/-2)}
+.hc3 .ftop{top:calc(var(--s)/-2);height:var(--s);transform:rotateX(90deg);background-image:var(--patT);background-position:0 0}
+.hc3 .fbot{top:0;height:var(--s);transform:rotateX(90deg);background-image:var(--patT);background-position:0 0}
+.hc3 .fcut{height:var(--s);transform:rotateX(90deg);background:radial-gradient(circle,rgba(235,246,255,.98),rgba(120,170,255,.65) 55%,rgba(30,60,130,.5));border-color:transparent;opacity:0;transition:opacity .4s}
+.hc3t .fcut{top:0}.hc3b .fcut{top:calc(var(--s)/-2)}.hc3.opened .fcut{opacity:1}
+.hc3.lit .f{border-color:#e6f3ff;background-color:rgba(30,60,120,.62);box-shadow:inset 0 0 calc(var(--s)*.22) rgba(160,205,255,.95),0 0 calc(var(--s)*.12) rgba(120,170,255,.8)}
+#holo .hc3{margin:0}#holo.fly .hc3{visibility:hidden}
+#hstage{position:fixed;left:0;top:0;z-index:63;pointer-events:none;transform-origin:50% 50%}
+#hveil{position:fixed;inset:0;z-index:57;background:radial-gradient(circle at 50% 50%,rgba(20,35,80,.7),rgba(2,4,12,.93));opacity:0}
+#hbeam{position:fixed;z-index:62;pointer-events:none;transform-origin:50% 100%;background:linear-gradient(to top,rgba(215,238,255,.95),rgba(130,180,255,.4) 45%,transparent);filter:blur(5px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
+#hglow{position:fixed;z-index:62;pointer-events:none;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(170,210,255,.55),transparent 65%);opacity:0}
+.hscan{position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(150,200,255,.1) 2px 3px)}
+:root[data-motion=reduce] .hc3.spin .hc3r{animation:none}
 </style>
 </head>
 <body>
@@ -299,7 +323,7 @@ body.holo #home{color:#cfe3ff;transition:color .5s ease .35s}body:not(.holo) #ho
 <div id="modal"><div class="mod" id="modBody"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rip" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence id="rt" type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap id="rd" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <button id="home" type="button" aria-label="Home">solididud</button>
-<button id="holo" type="button" aria-label="Archives" title="Archives"><svg viewBox="0 0 24 24" fill="none" stroke="#bcd7ff" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 20 7v10l-8 4.5L4 17V7z"/><path d="M4 7l8 4.5L20 7M12 11.5v10"/></svg></button>
+<button id="holo" type="button" aria-label="Archives" title="Archives"></button>
 <div id="arch" aria-hidden="true"><canvas id="archCv"></canvas><div class="aw"><aside class="al"><div class="as"><input id="aq" type="search" placeholder="Search the archives" autocomplete="off"></div><div id="alist"></div><button type="button" class="ab" id="anew">+ New page</button></aside><section class="ar" id="aread"></section></div></div>
 <div id="toast"><span id="toastTx"></span><button id="toastBtn"></button></div>
 <datalist id="dlBank"></datalist><datalist id="dlDist"></datalist><datalist id="dlPT"></datalist>
@@ -1137,23 +1161,65 @@ function starsStart(){const cv=$('#archCv'),cx=cv.getContext('2d');STAR.on=true;
   if(STAR.on&&!MOT())STAR.raf=requestAnimationFrame(draw)};draw(0)}
 function starsStop(){STAR.on=false;cancelAnimationFrame(STAR.raf)}
 window.addEventListener('resize',()=>{if(STAR.on&&STAR.size){STAR.size()}});
-function archFinish(){const a=$('#arch');a.classList.remove('open');a.setAttribute('aria-hidden','true');document.body.classList.remove('holo');$('#holo').classList.remove('on');starsStop();ARCH.open=false;ARCH.closing=false;ARCH.anim=null}
-function openArch(){const a=$('#arch'),h=$('#holo');if(ARCH.open&&!ARCH.closing){closeArch();return}
- if(ARCH.anim){ARCH.anim.cancel();ARCH.anim=null}
- ARCH.open=true;ARCH.closing=false;a.classList.add('open');a.setAttribute('aria-hidden','false');document.body.classList.add('holo');h.classList.add('on');
- if(HC)closeHc(true);
- drawArch();starsStart();if(MOT())return;
- const b=h.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+12;
- ARCH.anim=a.animate([{clipPath:`circle(0px at ${cx}px ${cy}px)`},{clipPath:`circle(${R}px at ${cx}px ${cy}px)`}],{duration:900,easing:'cubic-bezier(.25,.75,.15,1)'});
- const rg=document.createElement('div');rg.className='hring';Object.assign(rg.style,{left:(cx-R)+'px',top:(cy-R)+'px',width:2*R+'px',height:2*R+'px'});document.body.appendChild(rg);
- const ra=rg.animate([{transform:'scale(.02)',opacity:1},{transform:'scale(1)',opacity:0}],{duration:900,easing:'cubic-bezier(.25,.75,.15,1)'});ra.onfinish=()=>rg.remove();
- [...a.querySelectorAll('.al,.ar')].forEach((k,i)=>k.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:520,delay:380+i*90,easing:'cubic-bezier(.2,.85,.2,1)',fill:'backwards'}))}
-function closeArch(instant){const a=$('#arch'),h=$('#holo');if(!ARCH.open)return;
- if(ARCH.anim){ARCH.anim.cancel();ARCH.anim=null}
- if(instant||MOT()){archFinish();return}
- ARCH.closing=true;const b=h.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+12;
- const an=a.animate([{clipPath:`circle(${R}px at ${cx}px ${cy}px)`},{clipPath:`circle(0px at ${cx}px ${cy}px)`}],{duration:620,easing:'cubic-bezier(.6,0,.75,.3)',fill:'forwards'});ARCH.anim=an;
- an.onfinish=()=>{if(ARCH.anim===an)archFinish()}}
+/* relic cube + projection sequence */
+const HK=.85,hd=v=>Math.round(v*HK),HS=120;
+function mkCube(S){const w=document.createElement('div');w.className='hc3';w.style.setProperty('--s',S+'px');
+ const sd='<i class="f fn"></i><i class="f fe"></i><i class="f fs"></i><i class="f fw"></i>';
+ w.innerHTML='<div class="hc3r"><div class="hc3h hc3t"><i class="f ftop"></i><i class="f fcut"></i>'+sd+'</div><div class="hc3h hc3b"><i class="f fbot"></i><i class="f fcut"></i>'+sd+'</div></div>';return w}
+const MINI=mkCube(26);MINI.classList.add('spin');$('#holo').replaceChildren(MINI);
+const xf=(x,y,k)=>`translate(${x}px,${y}px) scale(${k})`;
+function stageClean(){['hstage','hveil','hbeam','hglow'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()})}
+function seqKill(){(ARCH.timers||[]).forEach(clearTimeout);ARCH.timers=[];(ARCH.list||[]).forEach(x=>{try{x.cancel()}catch(e){}});ARCH.list=[]}
+function archFinish(){const a=$('#arch');seqKill();a.classList.remove('open');a.getAnimations({subtree:true}).forEach(x=>x.cancel());a.querySelectorAll('.hscan').forEach(x=>x.remove());a.setAttribute('aria-hidden','true');
+ document.body.classList.remove('holo');$('#holo').classList.remove('on','fly');MINI.classList.remove('lit');starsStop();stageClean();ARCH.open=false;ARCH.busy=false;ARCH.closing=false;ARCH.anim=null}
+function skipArch(){if(!ARCH.busy)return;(ARCH.timers||[]).forEach(clearTimeout);ARCH.timers=[];(ARCH.list||[]).forEach(x=>{try{x.finish()}catch(e){}})}
+function seqRun(kind){const a=$('#arch'),h=$('#holo'),opening=kind==='open';ARCH.busy=true;seqKill();
+ const bR=h.getBoundingClientRect(),bx=bR.left+bR.width/2,by=bR.top+bR.height/2,cx=innerWidth/2,cy=innerHeight/2,k0=26/HS,H=HS/2;
+ h.classList.add('fly');
+ const mk=(tag,id)=>{const e=document.createElement(tag);e.id=id;document.body.appendChild(e);return e};
+ const veil=mk('div','hveil'),beam=mk('div','hbeam'),glow=mk('div','hglow'),st=mk('div','hstage');
+ st.style.width=st.style.height=HS+'px';const c=mkCube(HS);c.classList.add('big');st.appendChild(c);
+ const rot=c.querySelector('.hc3r'),lid=c.querySelector('.hc3t');
+ Object.assign(beam.style,{left:(cx-50)+'px',width:'100px',bottom:(innerHeight-cy)+'px',height:(cy+30)+'px'});Object.assign(glow.style,{left:(cx-220)+'px',top:(cy-220)+'px'});
+ const scan=document.createElement('div');scan.className='hscan';a.appendChild(scan);
+ const L=ARCH.list=[],an=(el,kf,o)=>{const x=el.animate(kf,o);L.push(x);return x},T=ARCH.timers=[],at=(ms,fn)=>T.push(setTimeout(fn,ms));
+ const to=(ms,kfs)=>kfs;
+ if(opening){
+  const D=hd(2500);
+  an(veil,[{opacity:0},{opacity:1}],{duration:hd(500),fill:'forwards'});an(veil,[{opacity:1},{opacity:0}],{duration:hd(350),delay:hd(2000),fill:'forwards'});
+  an(st,[{transform:xf(bx-H,by-H,k0),easing:'cubic-bezier(.25,.8,.2,1)',offset:0},{transform:xf(cx-H,cy-H,1),offset:.28},{transform:xf(cx-H,cy-H,1),easing:'cubic-bezier(.4,0,.2,1)',offset:.72},{transform:xf(bx-H,by-H,k0),offset:1}],{duration:D,fill:'forwards'});
+  an(rot,[{transform:'rotateX(-24deg) rotateY(0deg)'},{transform:'rotateX(-24deg) rotateY(720deg)'}],{duration:D,easing:'cubic-bezier(.3,.6,.3,1)',fill:'forwards'});
+  at(hd(650),()=>c.classList.add('lit'));at(hd(800),()=>c.classList.add('opened'));at(hd(1850),()=>c.classList.remove('opened'));
+  an(lid,[{transform:'translateY(0) rotateZ(0)'},{transform:`translateY(${-HS*.62}px) rotateZ(5deg)`,offset:.35},{transform:`translateY(${-HS*.62}px) rotateZ(5deg)`,offset:.75},{transform:'translateY(0) rotateZ(0)'}],{duration:hd(1100),delay:hd(800),easing:'ease-in-out',fill:'both'});
+  an(beam,[{transform:'scaleY(0)',opacity:0},{transform:'scaleY(1)',opacity:1,offset:.25},{transform:'scaleY(1)',opacity:.85,offset:.7},{transform:'scaleY(1)',opacity:0}],{duration:hd(1150),delay:hd(850),fill:'both'});
+  an(glow,[{opacity:0},{opacity:1,offset:.4},{opacity:0}],{duration:hd(1500),delay:hd(700),fill:'both'});
+  an(a,[{clipPath:'inset(50% 49.85% 50% 49.85%)',offset:0},{clipPath:'inset(0% 49.85% 0% 49.85%)',offset:.32},{clipPath:'inset(0% 0% 0% 0%)',offset:1}],{duration:hd(950),delay:hd(1150),easing:'cubic-bezier(.3,.7,.2,1)',fill:'backwards'});
+  an(a.querySelector('.aw'),[{opacity:0},{opacity:0,offset:.01},{opacity:1,offset:.25},{opacity:.35,offset:.4},{opacity:.95,offset:.55},{opacity:.5,offset:.7},{opacity:1}],{duration:hd(650),delay:hd(1650),fill:'backwards'});
+  an(scan,[{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:hd(1400),delay:hd(1150),fill:'both'});
+  at(hd(1150),()=>{document.body.classList.add('holo');starsStart()});
+ }else{
+  const D=hd(1700);
+  an(veil,[{opacity:0},{opacity:1}],{duration:hd(350),fill:'forwards'});an(veil,[{opacity:1},{opacity:0}],{duration:hd(400),delay:hd(1250),fill:'forwards'});
+  an(st,[{transform:xf(bx-H,by-H,k0),easing:'cubic-bezier(.25,.8,.2,1)',offset:0},{transform:xf(cx-H,cy-H,1),offset:.22},{transform:xf(cx-H,cy-H,1),easing:'cubic-bezier(.4,0,.2,1)',offset:.8},{transform:xf(bx-H,by-H,k0),offset:1}],{duration:D,fill:'forwards'});
+  an(rot,[{transform:'rotateX(-24deg) rotateY(0deg)'},{transform:'rotateX(-24deg) rotateY(540deg)'}],{duration:D,fill:'forwards'});
+  at(hd(250),()=>c.classList.add('lit'));at(hd(380),()=>c.classList.add('opened'));at(hd(1350),()=>c.classList.remove('opened'));
+  an(lid,[{transform:'translateY(0) rotateZ(0)'},{transform:`translateY(${-HS*.62}px) rotateZ(5deg)`,offset:.3},{transform:`translateY(${-HS*.62}px) rotateZ(5deg)`,offset:.65},{transform:'translateY(0) rotateZ(0)'}],{duration:hd(1000),delay:hd(380),easing:'ease-in-out',fill:'both'});
+  an(glow,[{opacity:0},{opacity:1,offset:.4},{opacity:0}],{duration:hd(1000),delay:hd(350),fill:'both'});
+  an(scan,[{opacity:0},{opacity:1}],{duration:hd(300),delay:hd(250),fill:'both'});
+  an(a.querySelector('.aw'),[{opacity:1},{opacity:.3,offset:.25},{opacity:.9,offset:.45},{opacity:.15,offset:.7},{opacity:0}],{duration:hd(500),delay:hd(300),fill:'forwards'});
+  an(a,[{clipPath:'inset(0% 0% 0% 0%)',offset:0},{clipPath:'inset(0% 49.85% 0% 49.85%)',offset:.55},{clipPath:'inset(50% 49.85% 50% 49.85%)',offset:1}],{duration:hd(800),delay:hd(300),easing:'cubic-bezier(.6,0,.7,.4)',fill:'forwards'});
+  at(hd(1000),()=>{document.body.classList.remove('holo');starsStop()});
+ }
+ const done=()=>{if(!ARCH.busy||ARCH.list!==L)return;
+  if(opening){seqKill();a.getAnimations({subtree:true}).forEach(x=>x.cancel());scan.remove();stageClean();document.body.classList.add('holo');if(!STAR.on)starsStart();h.classList.remove('fly');h.classList.add('on');MINI.classList.add('lit');ARCH.busy=false}
+  else archFinish()};
+ Promise.all(L.map(x=>x.finished)).then(done).catch(()=>{})}
+function openArch(){if(ARCH.busy){skipArch();return}if(ARCH.open){closeArch();return}
+ const a=$('#arch'),h=$('#holo');a.getAnimations({subtree:true}).forEach(x=>x.cancel());
+ ARCH.open=true;a.classList.add('open');a.setAttribute('aria-hidden','false');if(HC)closeHc(true);drawArch();
+ if(MOT()){document.body.classList.add('holo');h.classList.add('on');MINI.classList.add('lit');starsStart();return}
+ seqRun('open')}
+function closeArch(instant){if(!ARCH.open)return;if(instant||MOT()){archFinish();return}if(ARCH.busy){skipArch();return}seqRun('close')}
 $('#holo').addEventListener('click',openArch);
 $('#arch').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.classList.contains('ai')){ARCH.sel=t.dataset.id;ARCH.editing=null;drawArch()}
@@ -1163,6 +1229,7 @@ $('#arch').addEventListener('input',e=>{if(e.target.id==='aq'){ARCH.q=e.target.v
 function drawArchList(){const list=notesLive(),q=ARCH.q.trim().toLowerCase(),vis=q?list.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q)):list;
  $('#alist').innerHTML=vis.length?vis.map(n=>`<button type="button" class="ai${n.id===ARCH.sel&&!ARCH.editing?' sel':''}" data-id="${n.id}"><b>${esc(n.title||'Untitled')}</b><span>Updated ${new Date(n.updatedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span></button>`).join(''):'<div class="aempty">Nothing found</div>'}
 window.addEventListener('keydown',e=>{if(!ARCH.open)return;
+ if(ARCH.busy){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();skipArch()}return}
  if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(ARCH.editing)cancelEdit();else closeArch();return}
  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&ARCH.editing){e.preventDefault();saveEdit()}
  e.stopImmediatePropagation()},true);
